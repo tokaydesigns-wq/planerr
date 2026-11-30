@@ -54,6 +54,7 @@ that runs at load time:
 - Open-Meteo: weather, snow depth, elevation
 - Wikipedia and Wikidata: photos, descriptions, trip-idea candidates
 - Overpass: often overloaded, so it's only a backup (and for family spots)
+- OpenStreetMap tiles (tile.openstreetmap.org): the adventure map on You. Light use only, and keep the © OpenStreetMap credit
 
 ## Adding or changing files
 

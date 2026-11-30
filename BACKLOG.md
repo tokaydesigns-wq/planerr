@@ -15,7 +15,7 @@ Tags: `[bug]` something broken · `[feature]` new section or ability · `[polish
 
 ## In review
 
-- [ ] Air quality and smoke warnings on plans
+- [ ] Your adventure map on the You screen
 
 ## Needs the owner
 
@@ -31,6 +31,7 @@ Tags: `[bug]` something broken · `[feature]` new section or ability · `[polish
 
 ## Done
 
+- [x] Air quality and smoke warnings on plans (#32)
 - [x] Ready for tomorrow? card on Home the day before a trip (#31)
 - [x] Share Planerr button (#30)
 - [x] Want to go list: save trip ideas and Explore posts for later (#29)
