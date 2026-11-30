@@ -181,10 +181,11 @@ function trailsCard(adv) {
   if (!R.trails) return `<section class="card" id="trails"><h2>Recommended trails</h2><p class="muted">${ui.busy[adv.id] ? stepBadge(adv.id, 'trails', 'Finding trails…') : R.errors?.trails ? 'Couldn’t load trails right now. Try Refresh research below.' : 'Trails show up after research.'}</p></section>`;
   if (!R.trails.length) return `<section class="card" id="trails"><h2>Recommended trails</h2><p class="muted">No named trails are mapped near ${esc(s.name)}. Check the park's website for trail maps.</p></section>`;
   const kids = adv.familyMode && state.family.kids.length;
-  const list = kids ? [...R.trails].sort((a, b) => ['Easy', 'Moderate', 'Hard'].indexOf(a.diff) - ['Easy', 'Moderate', 'Hard'].indexOf(b.diff)) : R.trails;
+  const sorted = kids ? [...R.trails].sort((a, b) => ['Easy', 'Moderate', 'Hard'].indexOf(a.diff) - ['Easy', 'Moderate', 'Hard'].indexOf(b.diff)) : R.trails;
+  const list = adv.dog ? dogFirst(sorted) : sorted;
   return `<section class="card" id="trails">
     <div class="card-head"><h2>Recommended trails</h2><span class="muted small">${R.trails.length} nearby</span></div>
-    ${kids ? '<p class="small muted">Easiest first, since the kids are coming.</p>' : ''}
+    ${kids || adv.dog ? `<p class="small muted">${[kids && 'Easiest first, since the kids are coming.', adv.dog && 'Trails that allow dogs come first.'].filter(Boolean).join(' ')}</p>` : ''}
     <div class="stack">${list.map(t => trailRow(t, { pick: true, picked: s.trail?.name, from: s.name })).join('')}</div>
     ${trailNote}
   </section>`;
