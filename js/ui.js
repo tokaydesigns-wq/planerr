@@ -319,9 +319,15 @@ function weatherCard(adv) {
   return `<section class="card" id="weather">
     <div class="card-head"><h2>Weather</h2><span class="muted small">${esc(w.place)}</span></div>
     <div class="wx"><div class="wx-big">${icon}</div><div><div class="wx-temp">${Math.round(d.temperature_2m_max[0])}° <span>/ ${Math.round(d.temperature_2m_min[0])}°</span></div><div class="muted">${label} · ☔ ${d.precipitation_probability_max[0] ?? 0}% · 💨 ${Math.round(d.wind_speed_10m_max[0])} ${imperial() ? 'mph' : 'km/h'}</div></div></div>
-    <div class="row wrap small"><span class="pill line">🌅 ${fmtTime(toMin(d.sunrise[0].slice(11, 16)))}</span><span class="pill line">🌇 ${fmtTime(sunsetMin(adv))}</span><span class="pill line">UV ${Math.round(d.uv_index_max[0] ?? 0)}</span></div>
+    <div class="row wrap small"><span class="pill line">🌅 ${fmtTime(toMin(d.sunrise[0].slice(11, 16)))}</span><span class="pill line">🌇 ${fmtTime(sunsetMin(adv))}</span><span class="pill line">UV ${Math.round(d.uv_index_max[0] ?? 0)}</span>${airPill(adv)}</div>
     <div class="hours">${hours.map(m => { const x = wxAt(adv, m); return x ? `<div><small>${fmtTime(m).replace(':00', '')}</small><span>${wmo(x.code)[0]}</span><b>${Math.round(x.temp)}°</b><small class="${x.rain >= 50 ? 'wet' : ''}">${x.rain}%</small></div>` : ''; }).join('')}</div>
   </section>`;
+}
+
+// Air quality for the busiest part of the day (the worst outdoor hour, or midday). Blank without a forecast.
+function airPill(adv) {
+  const v = worstAir(adv)?.aqi ?? aqiAt(adv, 720);
+  return v == null ? '' : `<span class="pill ${v > 100 ? 'warn' : 'line'}" title="US air quality index">🌫️ Air ${v} · ${aqiLabel(v)}</span>`;
 }
 
 function timelineCard(adv) {
@@ -487,7 +493,7 @@ function gearCard(adv) {
 
 function researchCard(adv) {
   const R = adv.research || {}, c = R.checked || {};
-  const rows = [['route', 'Drive times', 'OSRM / OpenStreetMap'], ['weather', 'Forecast', 'Open-Meteo'], ['hours', 'Opening hours & websites', 'OpenStreetMap'], ['food', 'Food along the way', 'OpenStreetMap'], ['photos', 'Photos', 'Wikipedia']];
+  const rows = [['route', 'Drive times', 'OSRM / OpenStreetMap'], ['weather', 'Forecast', 'Open-Meteo'], ['air', 'Air quality & smoke', 'Open-Meteo'], ['hours', 'Opening hours & websites', 'OpenStreetMap'], ['food', 'Food along the way', 'OpenStreetMap'], ['photos', 'Photos', 'Wikipedia']];
   rows.splice(1, 0, ['access', 'Road closures, elevation & snow', 'OpenStreetMap / Open-Meteo']);
   if (isHikeAdv(adv)) rows.push(['trails', 'Recommended trails', 'OpenStreetMap / Open-Meteo']);
   if (adv.familyMode) rows.push(['family', 'Kid-friendly spots', 'OpenStreetMap']);

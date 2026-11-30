@@ -151,6 +151,8 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--c
 .card > h2:first-child, .card-head h2 { display: flex; align-items: center; gap: 10px; }
 .card > h2:first-child::before, .card-head h2::before { content: ""; width: 9px; height: 9px; border-radius: 3px; background: var(--coral); border: 2px solid var(--outline); transform: rotate(45deg); flex: 0 0 auto; }
 .card-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.card-head h2 { flex: 0 0 auto; }
+.card-head > span { min-width: 0; text-align: right; }
 .muted { color: var(--muted); }
 .small { font-size: .86rem; }
 .tiny { font-size: .76rem; }
