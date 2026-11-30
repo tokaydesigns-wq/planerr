@@ -1,6 +1,6 @@
 'use strict';
 // Live data. Every source is free and needs no API key:
-//   Photon (place search)  · OSRM (drive times)  · Open-Meteo (weather)
+//   Photon (place search)  · OSRM (drive times)  · Open-Meteo (weather, air quality)
 //   Nominatim (hours, websites, food, trails) · OpenStreetMap Overpass (backup, family spots)
 //   Wikipedia (photos & descriptions)
 //   Supabase (community feed, optional; see config.js)
@@ -155,6 +155,11 @@ const API = {
     return getJSON(`https://api.open-meteo.com/v1/forecast?latitude=${p.lat}&longitude=${p.lon}&timezone=auto&start_date=${date}&end_date=${date}`
       + '&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,wind_speed_10m_max,sunrise,sunset,uv_index_max'
       + '&hourly=temperature_2m,precipitation_probability,weather_code' + u);
+  },
+
+  // Hourly air quality (US AQI) from Open-Meteo. It forecasts about 4 days ahead; later hours come back empty.
+  async air(p, date) {
+    return getJSON(`https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${p.lat}&longitude=${p.lon}&timezone=auto&start_date=${date}&end_date=${date}&hourly=us_aqi`);
   },
 
   // Tags (hours, website, fee, wikipedia…) for places picked from search, looked up by their OSM id.
@@ -326,6 +331,13 @@ async function research(adv, onStep = () => {}) {
       const days = daysUntil(adv.date);
       if (days < 0 || days > 15) { R.weather = { note: days < 0 ? 'past' : 'far', place: anchor.label }; return; }
       R.weather = { ...(await API.weather(anchor, adv.date, state.profile.units)), place: anchor.label, units: state.profile.units };
+    }),
+    step('air', async () => {
+      R.air = null;
+      const days = daysUntil(adv.date);
+      if (!anchor || days < 0 || days > 4) return;
+      const a = await API.air(anchor, adv.date);
+      if (a.hourly?.us_aqi?.some(v => v != null)) R.air = { hourly: a.hourly, place: anchor.label };
     }),
     step('photos', async () => {
       if (!anchor) return;

@@ -268,6 +268,24 @@ function wxAt(adv, min) {
   const i = Math.floor(min / 60);
   return { temp: h.temperature_2m[i], rain: h.precipitation_probability[i] ?? 0, code: h.weather_code[i] };
 }
+// Air quality (US AQI) for one hour of the trip day, or null when there's no forecast for it.
+const aqiAt = (adv, min) => adv.research?.air?.hourly?.us_aqi?.[Math.floor(min / 60)] ?? null;
+// The worst hour while you're at an outdoor stop. Smoke and haze show up here as a high number.
+function worstAir(adv) {
+  if (!adv.research?.air) return null;
+  const sch = schedule(adv);
+  let worst = null;
+  adv.stops.forEach((s, i) => {
+    if (!OUTDOOR.has(s.cat)) return;
+    for (let m = sch.rows[i].arrive; m <= Math.min(sch.rows[i].depart, 1439); m += 60) {
+      const v = aqiAt(adv, m);
+      if (v != null && (worst == null || v > worst.aqi)) worst = { aqi: v, stop: s };
+    }
+  });
+  return worst;
+}
+// The US AQI bands, in plain words.
+const aqiLabel = v => v <= 50 ? 'Good' : v <= 100 ? 'Okay' : v <= 150 ? 'Poor for some' : v <= 200 ? 'Unhealthy' : 'Very unhealthy';
 const sunsetMin = adv => { const w = wxDay(adv); return w ? toMin(w.daily.sunset[0].slice(11, 16)) : null; };
 // A wet day: 60%+ chance of rain, or a heavy rain / snow / thunder forecast. No forecast (too far out) = never wet.
 const WET_CODES = new Set([65, 66, 67, 73, 75, 81, 82, 85, 86, 95, 96, 99]);
@@ -341,6 +359,8 @@ function hikeKit(adv) {
   const ss = sunsetMin(adv);
   const lastHike = adv.stops.reduce((a, s, i) => s.cat === 'hike' ? sch.rows[i].depart : a, 0);
   if (ss == null || lastHike > ss - 90) kit.push({ item: 'Headlamp with fresh batteries', why: ss ? `Sunset is ${fmtTime(ss)}, close to when you finish.` : 'In case the hike runs late.' });
+  const air = worstAir(adv);
+  if (air && air.aqi > 150) kit.push({ item: 'N95 masks', why: `Air quality up to ${air.aqi} that day. A well-fitted N95 filters smoke.` });
   if (hikeMin >= 180) kit.push({ item: 'Trekking poles', why: 'They save your knees on long descents.' });
   const m = new Date(adv.date + 'T12:00').getMonth();
   if (m >= 4 && m <= 8) kit.push({ item: 'Insect repellent', why: 'Bugs are out in summer.' });
@@ -415,6 +435,10 @@ function alertsFor(adv) {
     });
     const lastOutdoor = adv.stops.reduce((a, s, i) => OUTDOOR.has(s.cat) ? sch.rows[i].depart : a, 0);
     if (ss && lastOutdoor > ss) out.push({ lv: 'warn', ic: '🌙', t: `You'd still be outdoors after sunset (${fmtTime(ss)}). Bring a headlamp or move that stop earlier.` });
+    const air = worstAir(adv);
+    if (air && air.aqi > 200) out.push({ lv: 'bad', ic: '😷', t: `Very unhealthy air at <b>${esc(air.stop.name)}</b> (air quality ${air.aqi}), likely smoke. Think about another day or an indoor plan.` });
+    else if (air && air.aqi > 150) out.push({ lv: 'bad', ic: '😷', t: `Unhealthy air at <b>${esc(air.stop.name)}</b> (air quality ${air.aqi}), likely smoke or haze. Keep time outdoors short and skip hard hikes.` });
+    else if (air && air.aqi > 100) out.push({ lv: 'warn', ic: '😷', t: `Hazy air at <b>${esc(air.stop.name)}</b> (air quality ${air.aqi}). Kids, older adults and anyone with asthma should take it easy.` });
     if (w.daily.temperature_2m_max[0] >= tempHot()) out.push({ lv: 'warn', ic: '🥵', t: `Hot day, up to ${Math.round(w.daily.temperature_2m_max[0])}°. Bring extra water and plan shade breaks.` });
   }
   if (w && adv.status === 'planned' && rainWet(adv) && rainStops(adv).length) out.push({ lv: 'warn', ic: '☔', t: 'Wet forecast. See <a href="#rain" data-act="jump" data-to="rain">Rain plan B</a> for indoor swaps.' });

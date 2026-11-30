@@ -14,12 +14,13 @@ A phone-first web app for planning day-trip adventures. Add it to your home scre
 - **Research on its own** when you save a plan:
   - drive time and distance for every leg (OSRM / OpenStreetMap)
   - the forecast for that day, hour by hour, with sunrise and sunset (Open-Meteo, up to 16 days out)
+  - air quality, up to about 4 days out, with a warning when smoke or haze makes it poor at an outdoor stop (Open-Meteo)
   - opening hours on your date, checked against when you'll actually arrive (OpenStreetMap)
   - a photo and description of the destination, plus photos of sights nearby (Wikipedia)
   - restaurants and cafés along the route and at the destination, ranked by your taste (OpenStreetMap)
   - heads-up alerts: closed or not-yet-open stops, rain on outdoor stops, being out after dark, running past your back-by time, going over budget
 - **Tickets**: flags stops that likely need advance tickets, links the official site when OpenStreetMap lists it, and gives step-by-step buying instructions for your date, arrival time and group.
-- **Hike supplies**: water per person sized to your time on the trail, plus gear chosen from the forecast (rain, UV, cold, heat, sunset).
+- **Hike supplies**: water per person sized to your time on the trail, plus gear chosen from the forecast (rain, UV, cold, heat, sunset, smoke).
 - **Ready for tomorrow?**: the day before a trip, Home shows a short checklist: the forecast and what to wear, when to leave and set an alarm, how much is packed, tickets to sort out, anything to check, and a fuel reminder for long drives.
 - **Morning briefing**: a welcome, the weather and what to wear, when to leave, today's route, warnings, a tickets check and a packing check.
 - **Live mode**: next stop, one-tap navigation, mark stops done, nearby food.
