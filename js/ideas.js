@@ -43,6 +43,8 @@ const IDEA_TITLE = {
 };
 const OUTDOOR_TYPES = new Set(['hike', 'beach', 'lake', 'park', 'roadtrip']);
 const LIKE_CUISINES = ['pizza', 'mexican', 'italian', 'burger', 'japanese', 'thai', 'chinese', 'indian', 'korean', 'vietnamese', 'seafood', 'bbq', 'mediterranean', 'american', 'vegetarian', 'bakery', 'coffee_shop', 'ice_cream'];
+// Fuel for a distance, estimated at 27 mpg and $3.60 a gallon.
+const fuelCost = km => km * 0.621 / 27 * 3.6;
 const DRIVE_STEPS = [15, 30, 45, 60, 75, 90, 120, 150, 180, 240];
 
 function ideaPrefs() {
@@ -55,6 +57,7 @@ function ideaPrefs() {
   }
   if (state.ideaPrefs.fresh == null) state.ideaPrefs.fresh = false;
   if (state.ideaPrefs.dog == null) state.ideaPrefs.dog = false;
+  if (state.ideaPrefs.weekend == null) { state.ideaPrefs.weekend = false; state.ideaPrefs.stay = 'any'; }
   if (state.ideaPrefs.date < todayStr()) state.ideaPrefs.date = nextSaturday();
   return state.ideaPrefs;
 }
@@ -64,6 +67,7 @@ const STEP_LABELS = {
   drive: () => 'Checking real drive times',
   weather: () => 'Checking the weather that day',
   access: () => 'Checking road closures and snow',
+  stay: () => 'Finding day 2 and a place to stay',
   food: () => 'Finding food you’ll like',
   photos: () => 'Getting photos and sights nearby',
 };
@@ -175,7 +179,7 @@ function scoreCandidate(c, inp) {
   // High mountains are usually gated or snowed in outside summer (ski areas excepted).
   if (c.type !== 'snow' && seasonRisk(c.elev, inp.date)?.lv === 'high') return -Infinity;
   const window = toMin(inp.end) - toMin(inp.start);
-  if (c.drive.min * 2 + 60 > window) return -Infinity;
+  if (c.drive.min * (inp.weekend ? 1 : 2) + 60 > window) return -Infinity;
   let s = 1 - Math.abs(c.drive.min / inp.maxDrive - 0.65) * 1.1 + fame(c) + Math.random() * 0.2;
   if (c.wx) {
     if (OUTDOOR_TYPES.has(c.type)) s -= c.wx.rain >= 60 ? 0.8 : c.wx.rain >= 40 ? 0.3 : 0;
@@ -202,9 +206,11 @@ function pickThree(pool) {
   return picks;
 }
 
-function makePlan(inp, c, food, ex) {
+// `leg` (weekend days only): { out, back } drives, `from`/`to` places other than home, and a `title`.
+function makePlan(inp, c, food, ex, leg) {
   const kids = inp.familyMode ? state.family.kids.length : 0, people = inp.people + kids;
-  const start = toMin(inp.start), window = toMin(inp.end) - start, drive = c.drive.min;
+  const out = leg?.out || c.drive, back = leg?.back || c.drive;
+  const start = toMin(inp.start), window = toMin(inp.end) - start, drive = out.min;
   const mainCat = c.type === 'food' || c.type === 'city' ? 'sight' : TYPES[c.type].cat;
   const who = `${people} ${people === 1 ? 'person' : 'people'}`;
   const main = newStop({
@@ -237,7 +243,7 @@ function makePlan(inp, c, food, ex) {
   const sights = (ex.nearby || []).filter(n => n.title !== c.name && n.title !== ex.photo?.title && goodSight(n) && haversine(n, c) > 0.05 && haversine(n, c) < 15);
 
   const stops = [main];
-  const used = () => drive * 2 + stops.reduce((a, s) => a + s.dur, 0) + (stops.length - 1) * 10;
+  const used = () => drive + back.min + stops.reduce((a, s) => a + s.dur, 0) + (stops.length - 1) * 10;
   // Without restaurant data (map server busy), keep a lunch slot; the saved plan fills in real places.
   if (foods[0]) stops.push(foodStop(foods[0], 60));
   else stops.push(newStop({ name: `Lunch near ${c.name}`, cat: 'food', dur: 60, cost: 18 * people, tip: 'Open the saved plan for restaurant picks that match your taste.', searchNear: { lat: c.lat, lon: c.lon }, priceNote: `Lunch: about $18 per person × ${who}` }));
@@ -264,23 +270,23 @@ function makePlan(inp, c, food, ex) {
   if (reserve && start + used() - drive + 10 >= 16 * 60 + 30) stops.push(foodStop(dinner, 60));
 
   const adv = newAdventure({
-    title: IDEA_TITLE[c.type](c.name), type: c.type, date: inp.date, start: inp.start, end: inp.end,
-    budget: inp.budget, people: inp.people, origin: inp.origin, familyMode: inp.familyMode, dog: !!inp.dog, stops,
+    title: leg?.title || IDEA_TITLE[c.type](c.name), type: c.type, date: inp.date, start: inp.start, end: inp.end,
+    budget: inp.budget, people: inp.people, origin: leg?.from || inp.origin, finish: leg?.to || null, familyMode: inp.familyMode, dog: !!inp.dog, stops,
   });
   adv.research = { photo: ex.photo, nearby: ex.nearby || [] };
 
   let cur = start + drive;
   const times = stops.map((s, i) => { if (i) cur += 10; const t = cur; cur += s.dur; return t; });
-  const fuel = (c.drive.km * 2 * 0.621 / 27) * 3.6;
+  const fuel = fuelCost(out.km + back.km);
   const cost = stops.reduce((a, s) => a + s.cost, 0) + fuel;
 
   const likes = state.profile.likes || [], liked = x => likes.includes(x) || (state.profile.taste[x] || 0) > 0;
-  const reasons = [`🚗 ${fmtDur(drive)} each way`, `${TYPES[c.type].e} ${TYPES[c.type].label}`];
+  const reasons = [leg ? `🚗 ${fmtDur(drive)} there` : `🚗 ${fmtDur(drive)} each way`, `${TYPES[c.type].e} ${TYPES[c.type].label}`];
   if (c.wx) reasons.push(`${wmo(c.wx.code)[0]} ${Math.round(c.wx.hi)}° · ${c.wx.rain}% rain`);
   const match = stops.find(s => s.cuisine?.some(liked));
   if (match) { const k = match.cuisine.find(liked); reasons.push(`${cuisineInfo(k)[1]} ${cuisineInfo(k)[0]} you like`); }
   if (inp.familyMode && kids) reasons.push('👨‍👩‍👧 Family mode');
-  return { adv, type: c.type, drive, km: c.drive.km, wx: c.wx, times, home: cur + drive, cost, fuel, reasons, overBudget: inp.budget && cost > inp.budget, noFood: !food.length, wiki: c.wiki, wdImage: c.image };
+  return { adv, type: c.type, drive, km: out.km, backMin: back.min, backKm: back.km, wx: c.wx, times, home: cur + back.min, cost, fuel, reasons, overBudget: inp.budget && cost > inp.budget, noFood: !food.length, wiki: c.wiki, wdImage: c.image };
 }
 
 async function generateIdeas(shuffle) {
@@ -338,14 +344,30 @@ async function generateIdeas(shuffle) {
     picks = picks.filter(c => !accessBlocked(c.access, inp.date));
     if (!picks.length) throw { friendly: 'Every place in range looks closed or snowed in that day. Try a different date, a shorter drive, or an indoor kind of day.' };
 
+    // Weekend: a second place for day 2 and somewhere to sleep in between, one pick at a time
+    // (each stay search takes a turn in the one-a-second map queue).
+    if (inp.weekend) {
+      setStep('stay');
+      const taken = new Set(picks.map(c => c.id));
+      for (const c of picks) { c.wk = await planWeekend(c, inp, run.cands, taken); prefetch(c.wk.c2); }
+    }
+
     setStep('food');
     let food = [];
     // Don't hold the plans hostage to a busy map server: give food 20 seconds, then build without it.
-    try { food = (await Promise.race([Promise.all(picks.map(c => c.foodP)), new Promise((_, no) => setTimeout(() => no(new Error('slow')), 20000))])).flat(); } catch (e) {}
+    try { food = (await Promise.race([Promise.all(picks.flatMap(c => c.wk ? [c.foodP, c.wk.c2.foodP] : [c.foodP])), new Promise((_, no) => setTimeout(() => no(new Error('slow')), 20000))])).flat(); } catch (e) {}
 
     setStep('photos');
     const extras = await Promise.all(picks.map(c => c.extrasP));
-    run.plans = picks.map((c, i) => makePlan(inp, c, food, extras[i]));
+    const extras2 = await Promise.all(picks.map(c => c.wk?.c2.extrasP));
+    run.plans = picks.map((c, i) => {
+      if (!c.wk) return makePlan(inp, c, food, extras[i]);
+      const { c2, stay } = c.wk, place = { label: stay.label, sub: stay.sub || '', lat: stay.lat, lon: stay.lon, osm: stay.id || null };
+      const p = makePlan(inp, c, food, extras[i], { out: c.drive, back: c.wk.d1back, to: place });
+      const inp2 = { ...inp, date: nextDayStr(inp.date), start: inp.start < '09:00' ? '09:00' : inp.start };
+      const p2 = makePlan(inp2, c2, food, extras2[i], { out: c.wk.d2out, back: c.wk.d2back, from: place, title: c2.again ? `More of ${c2.name}` : null });
+      return joinWeekend(p, p2, c.wk, inp);
+    });
     run.plans.forEach((p, i) => { p.access = picks[i].access; p.adv.research.access = picks[i].access; });
     run.status = 'done';
     state.lastIdeas = { plans: run.plans, key, date: inp.date };
@@ -373,6 +395,14 @@ function restoreIdeas() {
   if (!ui.ideas && state.lastIdeas?.plans?.length) ui.ideas = { status: 'done', plans: state.lastIdeas.plans, key: state.lastIdeas.key, seen: new Set(), cands: null };
 }
 
+// The timeline rows of one day: leave, each stop, then home (or the night's stay).
+function dayRows(p) {
+  const a = p.adv, row = (t, html) => `<div class="li" style="grid-template-columns:64px 1fr"><b class="small">${fmtTime(t)}</b><div class="main">${html}</div></div>`;
+  return row(toMin(a.start), `<b>Leave ${esc(a.origin.label)}</b><span class="small muted">${fmtDur(p.drive)} drive · ${dist(p.km)}</span>`)
+    + a.stops.map((s, j) => row(p.times[j], `<b>${s.main ? '⭐ ' : CATS[s.cat].e + ' '}${esc(s.name)}</b><span class="small muted">${fmtDur(s.dur)}${s.cuisine?.length ? ' · ' + esc(s.cuisine.slice(0, 2).map(x => cuisineInfo(x)[0]).join(', ')) : ''}${s.tip ? ' · ' + esc(s.tip.slice(0, 70)) + (s.tip.length > 70 ? '…' : '') : ''}</span>`)).join('')
+    + row(p.home, a.finish ? `<b>${p.weekend?.stay.kind === 'camp' ? '⛺' : '🛏️'} ${esc(a.finish.label)}</b><span class="small muted">${fmtDur(p.backMin)} drive · night ${p.weekend?.stay.placeholder ? 'stay to book' : 'stay'}</span>` : `<b>🏠 Back home</b>${p.backMin != null && p.backMin !== p.drive ? `<span class="small muted">${fmtDur(p.backMin)} drive</span>` : ''}`);
+}
+
 function ideaCard(p, i) {
   const a = p.adv, photo = a.research.photo;
   return `<article class="idea">
@@ -385,14 +415,14 @@ function ideaCard(p, i) {
       <div class="row wrap">${p.reasons.map(r => `<span class="pill line">${esc(r)}</span>`).join('')}</div>
       ${photo?.text ? `<p class="small muted">${esc(photo.text.slice(0, 160))}${photo.text.length > 160 ? '…' : ''}</p>` : ''}
       <div class="list">
-        <div class="li" style="grid-template-columns:64px 1fr"><b class="small">${fmtTime(toMin(a.start))}</b><div class="main"><b>Leave ${esc(a.origin.label)}</b><span class="small muted">${fmtDur(p.drive)} drive · ${dist(p.km)}</span></div></div>
-        ${a.stops.map((s, j) => `<div class="li" style="grid-template-columns:64px 1fr"><b class="small">${fmtTime(p.times[j])}</b><div class="main"><b>${s.main ? '⭐ ' : CATS[s.cat].e + ' '}${esc(s.name)}</b><span class="small muted">${fmtDur(s.dur)}${s.cuisine?.length ? ' · ' + esc(s.cuisine.slice(0, 2).map(x => cuisineInfo(x)[0]).join(', ')) : ''}${s.tip ? ' · ' + esc(s.tip.slice(0, 70)) + (s.tip.length > 70 ? '…' : '') : ''}</span></div></div>`).join('')}
-        <div class="li" style="grid-template-columns:64px 1fr"><b class="small">${fmtTime(p.home)}</b><div class="main"><b>🏠 Back home</b></div></div>
+        ${p.weekend ? `<div class="li day-head"><b>Day 1 · ${fmtDate(a.date, { weekday: 'long' })}</b></div>` : ''}
+        ${dayRows(p)}
+        ${p.weekend ? `<div class="li day-head"><b>Day 2 · ${fmtDate(p.weekend.day2.adv.date, { weekday: 'long' })}</b></div>${dayRows(p.weekend.day2)}` : ''}
       </div>
       ${p.adv.stops.some(s => s.cat === 'food' && !s.place) ? '<p class="small muted">No restaurants are mapped right next to this spot, so lunch is a placeholder. Save the plan and it searches along your whole route for places that match your taste.</p>' : ''}
-      <div class="row wrap small"><span>Est. <b>${money(p.cost)}</b>${p.overBudget ? ` <span class="pill warn">over your ${money(a.budget)}</span>` : ` <span class="pill good">within budget</span>`}</span></div>
+      <div class="row wrap small"><span>Est. <b>${money(p.cost)}</b>${p.overBudget ? ` <span class="pill warn">over your ${money(p.tripBudget ?? a.budget)}</span>` : ` <span class="pill good">within budget</span>`}</span></div>
       <div class="row"><a class="btn" style="flex:1" href="#/idea/${i}">See photos & details</a>
-      ${p.saved ? `<a class="btn dark" style="flex:1" href="#/a/${a.id}">Saved · Open</a>` : `<button class="btn primary" style="flex:1" data-act="idea-save" data-i="${i}">Save this plan</button>`}
+      ${p.saved ? `<a class="btn dark" style="flex:1" href="#/a/${a.id}">Saved · Open</a>` : `<button class="btn primary" style="flex:1" data-act="idea-save" data-i="${i}">${p.weekend ? 'Save both days' : 'Save this plan'}</button>`}
       ${wishBtn(ideaWish(p).key, 'wish-idea', `data-i="${i}"`)}</div>
     </div>
   </article>`;
@@ -475,6 +505,30 @@ function stopDetail(p, s, j) {
   </div>`;
 }
 
+// One day's stop-by-stop list with fuel for each drive.
+function stopsCard(p, title) {
+  const a = p.adv, backMin = p.backMin ?? p.drive, backKm = p.backKm ?? p.km;
+  return `<section class="card">
+      <div class="card-head"><h2>${esc(title)}</h2><span class="muted small">${fmtTime(toMin(a.start))} – ${fmtTime(p.home)}</span></div>
+      <div class="stop-detail"><div class="sd-head"><span class="sd-time">${fmtTime(toMin(a.start))}</span><div class="sd-name"><b>🚗 Leave ${esc(a.origin.label)}</b><span class="small muted">${fmtDur(p.drive)} drive · ${dist(p.km)}</span></div><span class="sd-price">${money(fuelCost(p.km))}</span></div><p class="small muted">💵 Fuel estimated at 27 mpg and $3.60 a gallon</p></div>
+      ${a.stops.map((s, j) => stopDetail(p, s, j)).join('')}
+      <div class="stop-detail"><div class="sd-head"><span class="sd-time">${fmtTime(p.home)}</span><div class="sd-name"><b>${a.finish ? '🛏️ ' + esc(a.finish.label) : '🏠 Back home'}</b><span class="small muted">${fmtDur(backMin)} drive</span></div><span class="sd-price">${money(fuelCost(backKm))}</span></div></div>
+    </section>`;
+}
+
+// Where you'd sleep on a weekend idea, with a couple of other options nearby.
+function stayCard(w) {
+  const s = w.stay;
+  return `<section class="card">
+      <h2>${s.kind === 'camp' ? '⛺' : '🛏️'} Where you’ll stay</h2>
+      ${s.placeholder ? `<p>No ${s.kind === 'camp' ? 'campgrounds' : 'hotels or motels'} are mapped near here. Save the plan and search nearby, or try Either for the kind of stay.</p>`
+        : `<p><b>${esc(s.name)}</b><br><span class="small muted">${STAY_LABEL[s.kind]} · about ${money(s.cost)} a night</span></p>
+      <div class="row wrap"><a class="pill line" href="${mapsDir(s)}" target="_blank" rel="noopener">Directions ↗</a>${s.website ? `<a class="pill line" href="${esc(s.website)}" target="_blank" rel="noopener">Website ↗</a>` : ''}</div>`}
+      ${w.others?.length ? `<p class="small muted">Also nearby: ${w.others.map(o => esc(o.name)).join(', ')}.</p>` : ''}
+      <p class="note">Book ahead. Planerr can’t check if it has room. Prices are rough guesses.</p>
+    </section>`;
+}
+
 function ideaDetail(i) {
   restoreIdeas();
   const p = ui.ideas?.plans?.[+i];
@@ -482,6 +536,7 @@ function ideaDetail(i) {
   const a = p.adv, main = a.stops.find(s => s.main);
   const slides = p.gallery || (a.research.photo?.img ? [{ img: a.research.photo.img, caption: main.name, credit: 'Wikipedia', page: a.research.photo.url }] : []);
   const stopsTotal = a.stops.reduce((t, s) => t + s.cost, 0), fuel = p.fuel ?? Math.max(0, p.cost - stopsTotal);
+  const bud = p.tripBudget ?? a.budget; // a weekend's budget covers both days and the night
   return `<div class="screen">
     <div class="topbar"><a class="icon-btn" href="#/ideas" aria-label="Back to ideas">${I.back}</a><h1 style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Plan ${+i + 1}</h1><span class="pill line">${TYPES[a.type].e} ${TYPES[a.type].label}</span>${wishBtn(ideaWish(p).key, 'wish-idea', `data-i="${i}"`)}</div>
 
@@ -510,25 +565,22 @@ function ideaDetail(i) {
       ${!p.trails ? '<span class="loading"><span class="spin"></span>Finding trails…</span>' : p.trails.length ? `<div class="stack">${(a.dog ? dogFirst(p.trails) : p.trails).slice(0, 3).map(t => trailRow(t, { from: main.name })).join('')}</div>${trailNote}` : '<p class="muted small">No named trails are mapped right here. Check the park’s website for a trail map.</p>'}
     </section>` : ''}
 
-    <section class="card">
-      <div class="card-head"><h2>Stop by stop</h2><span class="muted small">${fmtTime(toMin(a.start))} – ${fmtTime(p.home)}</span></div>
-      <div class="stop-detail"><div class="sd-head"><span class="sd-time">${fmtTime(toMin(a.start))}</span><div class="sd-name"><b>🚗 Leave ${esc(a.origin.label)}</b><span class="small muted">${fmtDur(p.drive)} drive · ${dist(p.km)}</span></div><span class="sd-price">${money(fuel / 2)}</span></div><p class="small muted">💵 Fuel each way, estimated at 27 mpg and $3.60 a gallon</p></div>
-      ${a.stops.map((s, j) => stopDetail(p, s, j)).join('')}
-      <div class="stop-detail"><div class="sd-head"><span class="sd-time">${fmtTime(p.home)}</span><div class="sd-name"><b>🏠 Back home</b><span class="small muted">${fmtDur(p.drive)} drive</span></div><span class="sd-price">${money(fuel / 2)}</span></div></div>
-    </section>
+    ${stopsCard(p, p.weekend ? `Day 1 · ${fmtDate(a.date, { weekday: 'long' })}` : 'Stop by stop')}
+    ${p.weekend ? stayCard(p.weekend) + stopsCard(p.weekend.day2, `Day 2 · ${fmtDate(p.weekend.day2.adv.date, { weekday: 'long' })}`) : ''}
 
     <section class="card">
       <h2>Cost breakdown</h2>
       <div class="costs">
-        ${a.stops.map(s => `<div><span>${esc(s.name)}</span><b>${s.cost ? money(s.cost) : 'Free'}</b></div>`).join('')}
-        <div><span>Fuel, round trip (${dist(p.km * 2)})</span><b>${money(fuel)}</b></div>
+        ${[...a.stops, ...(p.weekend?.day2.adv.stops || [])].map(s => `<div><span>${esc(s.name)}</span><b>${s.cost ? money(s.cost) : 'Free'}</b></div>`).join('')}
+        ${p.weekend ? `<div><span>Night at ${esc(p.weekend.stay.name)}</span><b>${money(p.weekend.stay.cost)}</b></div>` : ''}
+        <div><span>Fuel, round trip (${dist(p.km + (p.backKm ?? p.km) + (p.weekend ? p.weekend.day2.km + p.weekend.day2.backKm : 0))})</span><b>${money(fuel + (p.weekend?.day2.fuel || 0))}</b></div>
         <div class="total"><span>Estimated total</span><b>${money(p.cost)}</b></div>
-        ${a.budget ? `<div class="${p.overBudget ? 'over' : 'under'}"><span>Your budget</span><b>${money(a.budget)} · ${p.overBudget ? money(p.cost - a.budget) + ' over' : money(a.budget - p.cost) + ' left'}</b></div>` : ''}
+        ${bud ? `<div class="${p.overBudget ? 'over' : 'under'}"><span>Your budget</span><b>${money(bud)} · ${p.overBudget ? money(p.cost - bud) + ' over' : money(bud - p.cost) + ' left'}</b></div>` : ''}
       </div>
       <p class="note">Prices are estimates for ${a.people + (a.familyMode ? state.family.kids.length : 0)} people. Check official sites for exact admission and menus.</p>
     </section>
 
-    <div class="sticky-cta">${p.saved ? `<a class="btn dark" href="#/a/${a.id}">Saved · Open plan</a>` : `<button class="btn primary" data-act="idea-save" data-i="${i}">Save this plan</button>`}</div>
+    <div class="sticky-cta">${p.saved ? `<a class="btn dark" href="#/a/${a.id}">Saved · Open plan</a>` : `<button class="btn primary" data-act="idea-save" data-i="${i}">${p.weekend ? 'Save both days' : 'Save this plan'}</button>`}</div>
   </div>`;
 }
 
@@ -557,11 +609,11 @@ function ideasResultsHTML() {
   const run = ui.ideas, inp = ideaPrefs();
   if (!run) return '';
   if (run.status === 'running') {
-    const order = ['places', 'drive', 'weather', 'access', 'food', 'photos'], at = order.indexOf(run.step);
+    const order = ['places', 'drive', 'weather', 'access', ...(inp.weekend ? ['stay'] : []), 'food', 'photos'], at = order.indexOf(run.step);
     return `<section class="card"><div class="drive-anim">${pip('happy', 'bob')}<div class="mini-road"></div></div><h2>Building your plans…</h2><div class="list">${order.map((s, i) => `<div class="li" style="grid-template-columns:28px 1fr">${i < at ? '<span class="pill good">✓</span>' : i === at ? '<span class="spin"></span>' : '<span class="muted">·</span>'}<span class="${i > at ? 'muted' : ''}">${STEP_LABELS[s](inp)}</span></div>`).join('')}</div></section>`;
   }
   if (run.status === 'error') return `<div class="alert warn"><span class="ic">⚠️</span><span>${esc(run.msg)}</span></div>`;
-  return `<div class="section-title"><h2>3 plans for ${fmtDate(inp.date, { weekday: 'long' })}</h2></div>
+  return `<div class="section-title"><h2>${run.plans[0]?.weekend ? `3 weekends from ${fmtDate(inp.date, { weekday: 'long' })}` : `3 plans for ${fmtDate(inp.date, { weekday: 'long' })}`}</h2></div>
     ${run.note ? `<div class="alert info"><span class="ic">ℹ️</span><span>${esc(run.note)}</span></div>` : ''}
     ${run.plans.map(ideaCard).join('')}
     <button class="btn block" data-act="idea-shuffle">🎲 Show me 3 different plans</button>
@@ -611,8 +663,10 @@ function ideasScreen() {
     <section class="card">
       <div class="grid2">
         <label class="field"><span>Adults</span><input type="number" id="i-people" min="1" data-if="people" value="${p.people}"></label>
-        <label class="field"><span>Budget $</span><input type="number" id="i-budget" min="0" step="10" data-if="budget" value="${p.budget}"></label>
+        <label class="field"><span>${p.weekend ? 'Trip budget $' : 'Budget $'}</span><input type="number" id="i-budget" min="0" step="10" data-if="budget" value="${p.budget}"></label>
       </div>
+      <label class="check" style="border:0"><input type="checkbox" id="i-weekend" data-if="weekend" ${p.weekend ? 'checked' : ''}><span>Make it a weekend 🏕️<small>Two days with a night away. Day 2 visits somewhere nearby, then heads home.</small></span></label>
+      ${p.weekend ? `<div class="chips" role="group" aria-label="Where to stay">${Object.entries(STAY_PREFS).map(([k, l]) => `<button class="chip ${p.stay === k ? 'on' : ''}" data-act="idea-stay" data-k="${k}" aria-pressed="${p.stay === k}">${l}</button>`).join('')}</div>` : ''}
       <label class="check" style="border:0"><input type="checkbox" id="i-fresh" data-if="fresh" ${p.fresh ? 'checked' : ''}><span>Somewhere new<small>Skip places from your past adventures</small></span></label>
       <label class="check" style="border:0"><input type="checkbox" id="i-dog" data-if="dog" ${p.dog ? 'checked' : ''}><span>Bringing the dog 🐕<small>Skips national parks and indoor days, favors dog-friendly trails and patios</small></span></label>
       ${kids.length ? `<label class="check" style="border:0"><input type="checkbox" id="i-family" data-if="familyMode" ${p.familyMode ? 'checked' : ''}><span>Bring the kids<small>${kids.map(k => esc(k.name || 'Kid') + ' (' + k.age + ')').join(', ')}</small></span></label>` : ''}
@@ -629,6 +683,7 @@ document.addEventListener('click', async e => {
   const p = ideaPrefs(), y = window.scrollY, rerender = () => { render(); window.scrollTo(0, y); };
   switch (el.dataset.act) {
     case 'idea-origin-clear': p.origin = null; save(); rerender(); return;
+    case 'idea-stay': p.stay = el.dataset.k; save(); rerender(); return;
     case 'idea-type': { const t = el.dataset.type; p.types = p.types.includes(t) ? p.types.filter(x => x !== t) : [...p.types, t]; save(); rerender(); return; }
     case 'idea-like': {
       const c = el.dataset.c, likes = state.profile.likes = state.profile.likes || [];
@@ -643,9 +698,14 @@ document.addEventListener('click', async e => {
     case 'idea-save': {
       restoreIdeas();
       const plan = ui.ideas.plans[+el.dataset.i], adv = plan.adv;
-      if (!state.adventures.some(a => a.id === adv.id)) { const copy = JSON.parse(JSON.stringify(adv)); if (plan.trails) copy.research.trails = plan.trails; refreshPacking(copy); state.adventures.push(copy); }
+      [adv, plan.weekend?.day2.adv].filter(Boolean).forEach(x => {
+        if (state.adventures.some(a => a.id === x.id)) return;
+        const copy = JSON.parse(JSON.stringify(x));
+        if (x === adv && plan.trails) copy.research.trails = plan.trails;
+        refreshPacking(copy); state.adventures.push(copy);
+      });
       plan.saved = true; save();
-      go('a/' + adv.id); toast('Plan saved. Researching hours, tickets and gear…');
+      go('a/' + adv.id); toast(plan.weekend ? 'Both days saved. Researching hours, tickets and gear…' : 'Plan saved. Researching hours, tickets and gear…');
       return;
     }
   }
@@ -656,6 +716,7 @@ document.addEventListener('input', e => {
   if (!k) return;
   const p = ideaPrefs();
   if (k === 'maxDrive') { p.maxDrive = DRIVE_STEPS[+el.value]; $('#drive-out').textContent = fmtDur(p.maxDrive); }
+  else if (k === 'weekend') { p.weekend = el.checked; save(); const y = window.scrollY; render(); window.scrollTo(0, y); return; }
   else if (k === 'familyMode' || k === 'fresh' || k === 'dog') p[k] = el.checked;
   else if (k === 'people' || k === 'budget') p[k] = num(el.value, k === 'people' ? 1 : 0);
   else p[k] = el.value;

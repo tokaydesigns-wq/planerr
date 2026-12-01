@@ -219,6 +219,7 @@ function formScreen(id) {
       <div class="field"><span>Starting from</span>
         ${d.origin ? pickedHTML(d.origin, 'origin-clear') : `${pickerHTML('origin', 'Home address or town', '')}<button class="btn sm ghost" data-act="locate" style="justify-self:start">◎ Use my location</button>`}
       </div>
+      ${d.finish ? `<div class="field"><span>Ending at (tonight’s stay)</span>${pickedHTML(d.finish, 'finish-clear')}</div>` : ''}
       <div class="field"><span>Main destination</span>
         ${main ? stopRow(main) : pickerHTML('dest', 'Park, trail, beach, museum, town…', '')}
       </div>
@@ -360,7 +361,7 @@ function timelineCard(adv) {
     ${adv.stops.length ? `<div class="timeline">
       ${adv.origin ? `<div class="t-row"><div class="t-time">${fmtTime(toMin(adv.start))}</div><div class="t-rail"><div class="t-dot home"></div><div class="t-line"></div></div><div class="t-body"><h3>Leave ${esc(adv.origin.label)}</h3></div></div>` : ''}
       ${rows}
-      ${adv.origin ? `<div class="t-row"><div class="t-time">${fmtTime(sch.home)}</div><div class="t-rail"><div class="t-dot home"></div></div><div class="t-body">${sch.back ? `<div class="t-drive">🚗 ${fmtDur(sch.back.min)} drive · ${dist(sch.back.km)}</div>` : ''}<h3>Back home</h3></div></div>` : ''}
+      ${adv.origin ? `<div class="t-row"><div class="t-time">${fmtTime(sch.home)}</div><div class="t-rail"><div class="t-dot home"></div></div><div class="t-body">${sch.back ? `<div class="t-drive">🚗 ${fmtDur(sch.back.min)} drive · ${dist(sch.back.km)}</div>` : ''}<h3>${esc(endLabel(adv))}</h3></div></div>` : ''}
     </div>
     ${sch.routed ? '<p class="note">Drive times come from OpenStreetMap routing and don’t include traffic.</p>' : stepBadge(adv.id, 'route', 'Working out drive times…')}`
     : `<div class="empty">${pipNote('<span>No stops yet. Pip is ready when you are.</span>', 'wink', `<a class="btn sm primary" href="#/edit/${adv.id}">Add stops</a>`)}</div>`}
@@ -528,6 +529,7 @@ function detail(id) {
       </div>
     </div>
     ${photo?.text && photo.title ? `<p class="muted small">${esc(photo.text.slice(0, 220))}${photo.text.length > 220 ? '…' : ''}</p>` : ''}
+    ${weekendCard(adv)}
 
     <div class="stats">
       <div class="stat"><span class="k">Driving</span><span class="v">${sch.routed ? fmtDur(sch.driveMin) : '—'}</span></div>
@@ -591,7 +593,7 @@ function calDetails(adv) {
   const sch = schedule(adv);
   const lines = adv.origin ? [`${fmtTime(toMin(adv.start))} Leave ${adv.origin.label}`] : [];
   adv.stops.forEach((s, i) => lines.push(`${fmtTime(sch.rows[i].arrive)} ${s.name || 'Stop'}`));
-  if (adv.origin) lines.push(`${fmtTime(sch.home)} Home`);
+  if (adv.origin) lines.push(`${fmtTime(sch.home)} ${endLabel(adv)}`);
   return lines.join('\n') + `\n\nFull plan in Planerr: ${location.origin}${location.pathname}#/a/${adv.id}`;
 }
 // Google Calendar's "new event" page, filled in. Free, no key: it only opens when the person taps it.
@@ -671,7 +673,7 @@ function live(id) {
         ${cur.trail ? `<span class="small">🥾 ${esc(cur.trail.name)} · ${dist(cur.trail.km)} · ${cur.trail.diff}</span>` : ''}
         <label class="btn sm live-photo"><input type="file" accept="image/*" multiple hidden data-photo-add data-adv="${adv.id}" data-stop="${cur.id}">📷 Add photos here${(tripPhotos(adv) || []).filter(p => p.stop === cur.id).length ? ` (${(tripPhotos(adv) || []).filter(p => p.stop === cur.id).length})` : ''}</label>
         <div class="row">${cur.place ? `<a class="btn primary" style="flex:1" href="${mapsDir(cur.place)}" target="_blank" rel="noopener">Navigate ↗</a>` : ''}<button class="btn" style="flex:1" data-act="stop-done" data-sid="${cur.id}">Done here ✓</button></div>
-      </div>` : `<div class="now-card"><span class="label">All stops done</span><h2>Nice work! 🎉</h2><span>Head home safe, then rate the day.</span>${adv.origin ? `<a class="btn primary" href="${mapsDir(adv.origin)}" target="_blank" rel="noopener">Navigate home ↗</a>` : ''}</div>`}
+      </div>` : `<div class="now-card"><span class="label">All stops done</span><h2>Nice work! 🎉</h2><span>${adv.finish ? `Enjoy your night at ${esc(adv.finish.label)}, then rate the day.` : 'Head home safe, then rate the day.'}</span>${adv.origin ? `<a class="btn primary" href="${mapsDir(adv.finish || adv.origin)}" target="_blank" rel="noopener">${adv.finish ? 'Navigate to your stay' : 'Navigate home'} ↗</a>` : ''}</div>`}
     ${food.length ? `<section class="card"><h2>Hungry?</h2><div class="list">${food.map(f => `<div class="li"><div class="ic">${f.cuisine.length ? cuisineInfo(f.cuisine[0])[1] : (AMENITY_FOOD[f.amenity] || ['', '🍽️'])[1]}</div><div class="main"><b>${esc(f.name)}</b><span class="small muted">${dist(f.d)} from ${esc(cur.name)}</span>${reviewsLink(f.name, f)}</div><a class="icon-btn" href="${mapsDir(f)}" target="_blank" rel="noopener" aria-label="Directions">↗</a></div>`).join('')}</div></section>` : ''}
     <section class="card"><h2>Stops</h2>
       ${adv.stops.map((s, j) => `<label class="check ${s.done ? 'done' : ''}"><input type="checkbox" data-act="stop-toggle" data-sid="${s.id}" ${s.done ? 'checked' : ''}><span>${esc(s.name)}<small>${fmtTime(sch.rows[j].arrive)} · ${fmtDur(s.dur)}</small></span></label>`).join('')}
@@ -889,6 +891,7 @@ document.addEventListener('click', async e => {
     case 'type': { d.type = el.dataset.type; const m = d.stops.find(s => s.main); if (m && !m._catTouched) m.cat = TYPES[d.type].cat; keepScroll(); return; }
     case 'pick': { const key = el.dataset.key, p = ui.results[key]?.[+el.dataset.i]; if (p) { applyPick(key, p); keepScroll(); } return; }
     case 'origin-clear': d.origin = null; keepScroll(); return;
+    case 'finish-clear': d.finish = null; keepScroll(); return;
     case 'locate': {
       if (!navigator.geolocation) { toast('Location isn’t available in this browser.'); return; }
       el.disabled = true; el.textContent = 'Finding you…';

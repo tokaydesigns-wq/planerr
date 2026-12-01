@@ -565,6 +565,9 @@ h1, h2, h3, .type-opt, .greet, .field > span { overflow-wrap: anywhere; }
 .trail-stats > div { min-width: 0; }
 .pill { white-space: normal; max-width: 100%; }
 
+/* Weekend trip ideas: Day 1 / Day 2 headings inside the timeline */
+.idea .li.day-head { display: block; padding-top: 12px; color: var(--coral); }
+
 /* Evening-before card on Home: keep a long trip name to one line */
 .evening-trip { margin: 2px 0 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 

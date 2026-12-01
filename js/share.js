@@ -14,6 +14,7 @@ function sharePack(adv) {
   const pt = p => p && { l: p.label, s: p.sub || '', a: r5(p.lat), o: r5(p.lon) };
   const out = { t: adv.title, y: adv.type, d: adv.date, s: adv.start, h: sch.home, n: adv.notes || '', p: adv.people, b: adv.budget };
   if (adv.origin) out.g = pt(adv.origin);
+  if (adv.finish) out.f = pt(adv.finish);
   out.k = adv.stops.map(s => ({ n: s.name, c: s.cat, u: s.dur, $: s.cost || 0, m: s.main ? 1 : 0, w: s.tip || '', p: pt(s.place) }));
   const legs = adv.research?.route;
   if (legs && sch.routed) out.r = { key: legs.key, l: legs.legs.map(x => ({ min: Math.round(x.min), km: Math.round(x.km * 10) / 10 })) };
@@ -39,7 +40,7 @@ async function shareDecode(str) {
 // Turn the packed plan back into an adventure-shaped object (not saved anywhere).
 function shareAdv(o) {
   const pl = p => p && { label: p.l, sub: p.s, lat: p.a, lon: p.o };
-  const adv = newAdventure({ title: o.t, type: TYPES[o.y] ? o.y : 'hike', date: o.d, start: o.s, notes: o.n, people: o.p || 2, budget: o.b || 100, origin: pl(o.g) || null });
+  const adv = newAdventure({ title: o.t, type: TYPES[o.y] ? o.y : 'hike', date: o.d, start: o.s, notes: o.n, people: o.p || 2, budget: o.b || 100, origin: pl(o.g) || null, finish: pl(o.f) || null });
   adv.stops = o.k.map(k => newStop({ name: k.n, cat: CATS[k.c] ? k.c : 'sight', dur: k.u, cost: k.$, main: !!k.m, tip: k.w, place: pl(k.p) || null }));
   if (o.r) adv.research = { route: { key: o.r.key, legs: o.r.l } };
   return adv;
@@ -76,7 +77,7 @@ function viewScreen() {
       ${adv.stops.length ? `<div class="timeline">
         ${adv.origin ? row(toMin(adv.start), `<h3>Leave ${esc(adv.origin.label)}</h3>`, true) : ''}
         ${stops}
-        ${adv.origin ? row(o.h, `${sch.back ? `<div class="t-drive">🚗 ${fmtDur(sch.back.min)} drive · ${dist(sch.back.km)}</div>` : ''}<h3>Back home</h3>`, true) : ''}
+        ${adv.origin ? row(o.h, `${sch.back ? `<div class="t-drive">🚗 ${fmtDur(sch.back.min)} drive · ${dist(sch.back.km)}</div>` : ''}<h3>${esc(endLabel(adv))}</h3>`, true) : ''}
       </div>` : '<p class="muted">No stops in this plan.</p>'}
     </section>
     ${x ? `<section class="card"><div class="card-head"><h2>Weather</h2><span class="muted small">${esc(x.at)}</span></div>
