@@ -16,6 +16,7 @@ Tags: `[bug]` something broken · `[feature]` new section or ability · `[polish
 ## In review
 
 - [ ] Weekend trips: two-day ideas with a night at a campground or hotel
+- [ ] Swap the night's stay on a weekend idea for another place nearby
 
 ## Needs the owner
 
