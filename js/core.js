@@ -148,14 +148,15 @@ function seedState() {
     review: 'Tide pools at low tide were the highlight. The boardwalk gets busy after 2 PM.',
     tips: 'Check the tide chart and go to Natural Bridges at low tide.',
   });
-  return { profile: { name: '', units: defaultUnits(), diet: [], taste: {}, likes: [] }, family: { kids: [] }, adventures: [upcoming, past], wishlist: [], seen: { welcome: false } };
+  return { profile: { name: '', units: defaultUnits(), diet: [], taste: {}, likes: [], alwaysBring: [] }, family: { kids: [] }, adventures: [upcoming, past], wishlist: [], seen: { welcome: false } };
 }
 
 function loadState() {
   try {
     const s = JSON.parse(localStorage.getItem(STORE));
     if (s && Array.isArray(s.adventures)) {
-      s.profile = { name: '', units: defaultUnits(), diet: [], taste: {}, likes: [], ...s.profile };
+      s.profile = { name: '', units: defaultUnits(), diet: [], taste: {}, likes: [], alwaysBring: [], ...s.profile };
+      if (!Array.isArray(s.profile.alwaysBring)) s.profile.alwaysBring = [];
       s.family = s.family || { kids: [] };
       s.seen = s.seen || {};
       s.wishlist = Array.isArray(s.wishlist) ? s.wishlist : [];
@@ -401,9 +402,14 @@ function gearList(adv) {
   if (kit) kit.kit.slice(1).forEach(k => add(k.item.replace(/:.*$/, '')));
   return [...new Set(items)];
 }
+// Things on the You screen's "Always bring" list that this plan's packing list doesn't have yet.
+function missingAlwaysBring(adv) {
+  const have = new Set(adv.packing.map(p => p.text.toLowerCase()));
+  return state.profile.alwaysBring.filter(t => !have.has(t.toLowerCase()));
+}
 function refreshPacking(adv) {
   const have = new Set(adv.packing.map(p => p.text.toLowerCase()));
-  gearList(adv).forEach(text => { if (!have.has(text.toLowerCase())) { have.add(text.toLowerCase()); adv.packing.push({ id: uid(), text, done: false }); } });
+  [...gearList(adv), ...state.profile.alwaysBring].forEach(text => { if (!have.has(text.toLowerCase())) { have.add(text.toLowerCase()); adv.packing.push({ id: uid(), text, done: false }); } });
 }
 
 // ---------- budget ----------
