@@ -23,6 +23,7 @@ A phone-first web app for planning day-trip adventures. Add it to your home scre
 - **Hike supplies**: water per person sized to your time on the trail, plus gear chosen from the forecast (rain, UV, cold, heat, sunset, smoke).
 - **Ready for tomorrow?**: the day before a trip, Home shows a short checklist: the forecast and what to wear, when to leave and set an alarm, how much is packed, tickets to sort out, anything to check, and a fuel reminder for long drives.
 - **Your adventure map**: the You screen shows a map with a pin for every finished trip. Tap a pin to open that trip. Map images come from OpenStreetMap.
+- **Bringing the dog**: a checkbox in Trip ideas and on any plan (Pip picks it up too when you mention a dog). Trip ideas skip national parks and monuments, which mostly keep dogs off trails, and indoor days. They put dog-friendly trails and restaurants with outdoor seating first. Plans flag stops the map says don't allow dogs and add dog things to packing.
 - **Morning briefing**: a welcome, the weather and what to wear, when to leave, today's route, warnings, a tickets check and a packing check.
 - **Live mode**: next stop, one-tap navigation, mark stops done, nearby food.
 - **Rate the day** from 1 to 5 stars, give each stop a 👍 or 👎, and leave tips. Food ratings feed your taste profile.

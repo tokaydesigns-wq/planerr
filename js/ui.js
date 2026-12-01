@@ -236,6 +236,7 @@ function formScreen(id) {
       </div>
       ${kids.length ? `<label class="check" style="border:0"><input type="checkbox" id="f-family" data-df="familyMode" ${d.familyMode ? 'checked' : ''}><span>Bring the kids<small>${kids.map(k => esc(k.name || 'Kid') + ' (' + k.age + ')').join(', ')}. Adds kid-friendly picks, ticket ages and family packing.</small></span></label>`
         : `<p class="small muted">Going with kids? <a href="#/family">Add them in Family</a> to get age-matched picks.</p>`}
+      <label class="check" style="border:0"><input type="checkbox" id="f-dog" data-df="dog" ${d.dog ? 'checked' : ''}><span>Bringing the dog 🐕<small>Flags places that don’t allow dogs and adds dog things to packing.</small></span></label>
       <label class="field"><span>Notes</span><textarea id="f-notes" data-df="notes" placeholder="Parking, who's driving, reservations…">${esc(d.notes)}</textarea></label>
     </section>
 

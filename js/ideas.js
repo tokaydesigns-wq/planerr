@@ -54,6 +54,7 @@ function ideaPrefs() {
     };
   }
   if (state.ideaPrefs.fresh == null) state.ideaPrefs.fresh = false;
+  if (state.ideaPrefs.dog == null) state.ideaPrefs.dog = false;
   if (state.ideaPrefs.date < todayStr()) state.ideaPrefs.date = nextSaturday();
   return state.ideaPrefs;
 }
@@ -157,8 +158,11 @@ function shortlist(cands, inp, exclude) {
   const seen = inp.fresh ? visitedPlaces() : [];
   const R = reachKm(inp), minKm = Math.max(6, R * 0.1);
   const byType = {};
-  cands.filter(c => c.crow >= minKm && c.crow <= R && !exclude.has(c.id) && !(seen.length && beenThere(c, seen)) && !reportedClosed({ name: c.name, lat: c.lat, lon: c.lon })
+  cands.filter(c => c.crow >= minKm && c.crow <= R && !exclude.has(c.id) && !(seen.length && beenThere(c, seen)) && !(inp.dog && NO_DOG_PLACE.test(c.name)) && !reportedClosed({ name: c.name, lat: c.lat, lon: c.lon })
     && (c.type === 'snow' || seasonRisk(c.elev, inp.date)?.lv !== 'high')).forEach(c => { (byType[c.type] = byType[c.type] || []).push(c); });
+  // With the dog along, leave out indoor days (museums, theme parks) when there are enough outdoor places.
+  const indoor = t => t === 'museum' || t === 'themepark';
+  if (inp.dog && Object.keys(byType).filter(t => !indoor(t)).reduce((a, t) => a + byType[t].length, 0) >= 6) Object.keys(byType).filter(indoor).forEach(t => delete byType[t]);
   const types = Object.keys(byType);
   const per = Math.max(3, Math.ceil(12 / Math.max(1, types.length)));
   return types.flatMap(t => byType[t]
@@ -178,6 +182,8 @@ function scoreCandidate(c, inp) {
     if (c.type === 'beach' && c.wx.hi < (imperial() ? 68 : 20)) s -= 0.4;
     if (c.type === 'museum' && c.wx.rain >= 50) s += 0.3;
   }
+  // Indoor days left in with the dog (not enough outdoor places) still rank last.
+  if (inp.dog && (c.type === 'museum' || c.type === 'themepark')) s -= 1.5;
   return s;
 }
 
@@ -212,7 +218,8 @@ function makePlan(inp, c, food, ex) {
   const open = food.filter(f => !reportedClosed(f) && closedInfo({ ...f.ctags, opening_hours: f.hours }, inp.date)?.status !== 'closed');
   const within = km => open.filter(f => haversine(f, c) < km);
   const near = (within(6).length ? within(6) : within(10))
-    .map(f => ({ ...f, s: tasteScore(f) + (f.cuisine.length ? 0.3 : 0) + (f.hours ? 0.4 : 0) - (closedInfo(f.ctags, inp.date) ? 1 : 0) - haversine(f, c) / 8 })).sort((a, b) => b.s - a.s);
+    .map(f => ({ ...f, s: tasteScore(f) + (f.cuisine.length ? 0.3 : 0) + (f.hours ? 0.4 : 0) - (closedInfo(f.ctags, inp.date) ? 1 : 0) - haversine(f, c) / 8
+      + (inp.dog ? (f.dog === 'yes' ? 0.8 : f.dog === 'no' ? -1 : 0) + (f.outdoor === 'yes' ? 0.6 : 0) : 0) })).sort((a, b) => b.s - a.s);
   const foods = [];
   for (const f of near) {
     if (foods.length === 4) break;
@@ -258,7 +265,7 @@ function makePlan(inp, c, food, ex) {
 
   const adv = newAdventure({
     title: IDEA_TITLE[c.type](c.name), type: c.type, date: inp.date, start: inp.start, end: inp.end,
-    budget: inp.budget, people: inp.people, origin: inp.origin, familyMode: inp.familyMode, stops,
+    budget: inp.budget, people: inp.people, origin: inp.origin, familyMode: inp.familyMode, dog: !!inp.dog, stops,
   });
   adv.research = { photo: ex.photo, nearby: ex.nearby || [] };
 
@@ -500,7 +507,7 @@ function ideaDetail(i) {
     </section>
 
     ${TYPES[p.type]?.cat === 'hike' ? `<section class="card"><div class="card-head"><h2>Trails here</h2><span class="muted small">${p.trails ? p.trails.length + ' found' : ''}</span></div>
-      ${!p.trails ? '<span class="loading"><span class="spin"></span>Finding trails…</span>' : p.trails.length ? `<div class="stack">${p.trails.slice(0, 3).map(t => trailRow(t, { from: main.name })).join('')}</div>${trailNote}` : '<p class="muted small">No named trails are mapped right here. Check the park’s website for a trail map.</p>'}
+      ${!p.trails ? '<span class="loading"><span class="spin"></span>Finding trails…</span>' : p.trails.length ? `<div class="stack">${(a.dog ? dogFirst(p.trails) : p.trails).slice(0, 3).map(t => trailRow(t, { from: main.name })).join('')}</div>${trailNote}` : '<p class="muted small">No named trails are mapped right here. Check the park’s website for a trail map.</p>'}
     </section>` : ''}
 
     <section class="card">
@@ -607,6 +614,7 @@ function ideasScreen() {
         <label class="field"><span>Budget $</span><input type="number" id="i-budget" min="0" step="10" data-if="budget" value="${p.budget}"></label>
       </div>
       <label class="check" style="border:0"><input type="checkbox" id="i-fresh" data-if="fresh" ${p.fresh ? 'checked' : ''}><span>Somewhere new<small>Skip places from your past adventures</small></span></label>
+      <label class="check" style="border:0"><input type="checkbox" id="i-dog" data-if="dog" ${p.dog ? 'checked' : ''}><span>Bringing the dog 🐕<small>Skips national parks and indoor days, favors dog-friendly trails and patios</small></span></label>
       ${kids.length ? `<label class="check" style="border:0"><input type="checkbox" id="i-family" data-if="familyMode" ${p.familyMode ? 'checked' : ''}><span>Bring the kids<small>${kids.map(k => esc(k.name || 'Kid') + ' (' + k.age + ')').join(', ')}</small></span></label>` : ''}
     </section>
 
@@ -648,7 +656,7 @@ document.addEventListener('input', e => {
   if (!k) return;
   const p = ideaPrefs();
   if (k === 'maxDrive') { p.maxDrive = DRIVE_STEPS[+el.value]; $('#drive-out').textContent = fmtDur(p.maxDrive); }
-  else if (k === 'familyMode' || k === 'fresh') p[k] = el.checked;
+  else if (k === 'familyMode' || k === 'fresh' || k === 'dog') p[k] = el.checked;
   else if (k === 'people' || k === 'budget') p[k] = num(el.value, k === 'people' ? 1 : 0);
   else p[k] = el.value;
   save();

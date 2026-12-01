@@ -99,7 +99,7 @@ const foodItem = (id, name, amenity, pt, t) => ({
   cuisine: (t.cuisine || '').toLowerCase().split(/[;,]/).map(s => s.trim()).filter(Boolean),
   hours: t.opening_hours || null, website: t.website || t['contact:website'] || null,
   diet: Object.fromEntries(Object.keys(DIETS).map(d => [d, t['diet:' + d] || null])),
-  takeaway: t.takeaway || null, outdoor: t.outdoor_seating || null,
+  takeaway: t.takeaway || null, outdoor: t.outdoor_seating || null, dog: t.dog || null,
   ctags: Object.fromEntries(Object.entries(t).filter(([k]) => /^(seasonal|note|description|fixme|(disused|abandoned|was):.*)$/.test(k))),
 });
 

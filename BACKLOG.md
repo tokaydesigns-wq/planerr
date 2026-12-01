@@ -15,7 +15,7 @@ Tags: `[bug]` something broken · `[feature]` new section or ability · `[polish
 
 ## In review
 
-- [ ] Your adventure map on the You screen
+- [ ] Bringing the dog: dog-friendly trip ideas and plan warnings
 
 ## Needs the owner
 
@@ -31,6 +31,7 @@ Tags: `[bug]` something broken · `[feature]` new section or ability · `[polish
 
 ## Done
 
+- [x] Your adventure map on the You screen (#33)
 - [x] Air quality and smoke warnings on plans (#32)
 - [x] Ready for tomorrow? card on Home the day before a trip (#31)
 - [x] Share Planerr button (#30)

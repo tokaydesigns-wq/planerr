@@ -63,6 +63,13 @@ const CATS = {
 };
 const OUTDOOR = new Set(['hike', 'water', 'sight']);
 
+// ---------- bringing the dog ----------
+// US national parks and monuments mostly keep dogs off their trails, so these are skipped or flagged.
+const NO_DOG_PLACE = /\bnational (park|monument)\b/i;
+// What the map says about dogs: 0 = allowed, 1 = not mapped, 2 = not allowed. Used to put dog-friendly trails first.
+const dogRank = x => x?.dog === 'no' ? 2 : x?.dog === 'yes' || x?.dog === 'leashed' ? 0 : 1;
+const dogFirst = list => [...list].sort((a, b) => dogRank(a) - dogRank(b));
+
 const CUISINES = {
   pizza: ['Pizza', '🍕'], burger: ['Burgers', '🍔'], mexican: ['Mexican', '🌮'], italian: ['Italian', '🍝'],
   chinese: ['Chinese', '🥡'], japanese: ['Japanese', '🍣'], sushi: ['Sushi', '🍣'], thai: ['Thai', '🍜'], indian: ['Indian', '🍛'],
@@ -114,7 +121,7 @@ function daysAgo(n) { const d = new Date(); d.setDate(d.getDate() - n); return l
 function newAdventure(over = {}) {
   return {
     id: uid(), title: '', type: 'hike', date: nextSaturday(), start: '08:00', end: '18:00',
-    budget: 100, people: 2, origin: null, stops: [], familyMode: false, notes: '',
+    budget: 100, people: 2, origin: null, stops: [], familyMode: false, dog: false, notes: '',
     status: 'planned', rating: 0, review: '', tips: '', packing: [], spent: [], research: {}, createdAt: Date.now(), ...over,
   };
 }
@@ -378,6 +385,7 @@ function gearList(adv) {
   if (cats.has('sight')) add('Camera', 'Comfortable shoes');
   if (adv.type === 'snow') add('Waterproof gloves', 'Thermal layers', 'Goggles', 'Extra socks');
   if (adv.origin) add('Car keys', 'Road-trip playlist');
+  if (adv.dog) add('Leash', 'Poop bags', 'Dog water and a bowl', 'Dog treats', 'Old towel for the car');
   const d = wxDay(adv)?.daily;
   if ((d?.precipitation_probability_max?.[0] ?? 0) >= 50) add('Rain jacket', 'Umbrella');
   if (adv.familyMode && state.family.kids.length) {
@@ -444,6 +452,13 @@ function alertsFor(adv) {
   if (w && adv.status === 'planned' && rainWet(adv) && rainStops(adv).length) out.push({ lv: 'warn', ic: '☔', t: 'Wet forecast. See <a href="#rain" data-act="jump" data-to="rain">Rain plan B</a> for indoor swaps.' });
   const b = budget(adv);
   if (adv.budget && b.left < 0) out.push({ lv: 'warn', ic: '💸', t: `Estimated spend is ${money(b.total)}, which is ${money(-b.left)} over your ${money(adv.budget)} budget.` });
+  if (adv.dog) adv.stops.forEach(s => {
+    if (s.cat === 'food' || !s.name) return;
+    const tags = adv.research?.details?.[s.place?.osm];
+    if (tags?.dog === 'no') out.push({ lv: 'warn', ic: '🐕', t: `The map says <b>${esc(s.name)}</b> doesn't allow dogs. Check before you go, or swap it out.` });
+    else if (dogRank(tags) && NO_DOG_PLACE.test(s.name + ' ' + (s.place?.label || ''))) out.push({ lv: 'warn', ic: '🐕', t: `<b>${esc(s.name)}</b> is a national park or monument, and most keep dogs off the trails. Check its rules first.` });
+    else if (dogRank(tags) && (s.cat === 'fun' || s.cat === 'shop')) out.push({ lv: 'info', ic: '🐕', t: `Dogs usually can't go inside <b>${esc(s.name)}</b>. Plan who stays with the dog.` });
+  });
   adv.stops.forEach(s => { const t = ticketInfo(adv, s); if (t) out.push({ lv: 'info', ic: '🎟️', t: `<b>${esc(s.name)}</b> may need tickets bought in advance. See Tickets below.` }); });
   return out;
 }
