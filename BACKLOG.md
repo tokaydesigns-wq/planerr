@@ -15,7 +15,7 @@ Tags: `[bug]` something broken · `[feature]` new section or ability · `[polish
 
 ## In review
 
-- [ ] Bringing the dog: dog-friendly trip ideas and plan warnings
+- [ ] Trip day! leave-time card on Home: countdown, better leave time, running-late check
 
 ## Needs the owner
 
@@ -31,6 +31,7 @@ Tags: `[bug]` something broken · `[feature]` new section or ability · `[polish
 
 ## Done
 
+- [x] Bringing the dog: dog-friendly trip ideas and plan warnings (#34)
 - [x] Your adventure map on the You screen (#33)
 - [x] Air quality and smoke warnings on plans (#32)
 - [x] Ready for tomorrow? card on Home the day before a trip (#31)

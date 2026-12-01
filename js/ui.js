@@ -122,6 +122,7 @@ function home() {
   return `<div class="screen">
     <header class="greet"><span class="eyebrow">${fmtDate(todayStr(), { weekday: 'long', month: 'long', day: 'numeric' })}</span><h1>${hi}${name ? ', ' + esc(name) : ''}.</h1></header>
     ${homeBanner(next ? (next.status === 'active' ? 'Adventure in progress! Let’s roll.' : `${whenLabel(next)}: ${esc(next.title)}!`) : 'Where are we going today?')}
+    ${leaveCard()}
     ${eveningCard()}
     ${chatStarter()}
     ${backupNudge()}
