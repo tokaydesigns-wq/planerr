@@ -46,14 +46,14 @@ function leaveCard() {
       : `Leave at <b>${fmtTime(leave)}</b>${adv.origin ? ` from ${esc(adv.origin.label)}` : ''}. That’s ${fmtDur(-late)} from now.`]);
     const tip = leaveTip(adv);
     if (tip) rows.push(['💡', tip]);
-    if (first && plan.rows[0]) rows.push(['🚗', `You’d reach <b>${esc(first.name)}</b> around ${fmtTime(plan.rows[adv.stops.indexOf(first)].arrive)} and be home about ${fmtTime(plan.home)}.`]);
+    if (first && plan.rows[0]) rows.push(['🚗', `You’d reach <b>${esc(first.name)}</b> around ${fmtTime(plan.rows[adv.stops.indexOf(first)].arrive)} and ${beHome(adv)} about ${fmtTime(plan.home)}.`]);
   } else if (late <= 10) {
     rows.push(['🚗', `Time to go! You planned to leave at ${fmtTime(leave)}.`]);
   } else {
     // Running late: replay the day from now and say what moves.
     const sch = leavingAt(adv, now);
     rows.push(['⏰', `You’re <b>${fmtDur(late)}</b> behind your ${fmtTime(leave)} start.`]);
-    if (first) rows.push(['🚗', `Leaving now, you’d reach <b>${esc(first.name)}</b> around ${fmtTime(sch.rows[adv.stops.indexOf(first)].arrive)} and be home about <b>${fmtTime(sch.home)}</b>.`]);
+    if (first) rows.push(['🚗', `Leaving now, you’d reach <b>${esc(first.name)}</b> around ${fmtTime(sch.rows[adv.stops.indexOf(first)].arrive)} and ${beHome(adv)} about <b>${fmtTime(sch.home)}</b>.`]);
     // Only the hours problems that being late causes, not ones the plan already had.
     const before = new Set(hoursTrouble(adv, leave).map(x => x.s.id));
     hoursTrouble(adv, now).filter(x => !before.has(x.s.id)).forEach(x => rows.push(['🕒', x.v === 'outside'

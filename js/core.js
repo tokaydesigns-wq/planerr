@@ -121,7 +121,7 @@ function daysAgo(n) { const d = new Date(); d.setDate(d.getDate() - n); return l
 function newAdventure(over = {}) {
   return {
     id: uid(), title: '', type: 'hike', date: nextSaturday(), start: '08:00', end: '18:00',
-    budget: 100, people: 2, origin: null, stops: [], familyMode: false, dog: false, notes: '',
+    budget: 100, people: 2, origin: null, finish: null, trip: null, stops: [], familyMode: false, dog: false, notes: '',
     status: 'planned', rating: 0, review: '', tips: '', packing: [], spent: [], research: {}, createdAt: Date.now(), ...over,
   };
 }
@@ -183,11 +183,14 @@ const located = adv => adv.stops.filter(s => s.place);
 const mainStop = adv => adv.stops.find(s => s.main) || adv.stops.find(s => s.place && s.cat === TYPES[adv.type]?.cat) || located(adv).at(-1) || null;
 const routePoints = adv => {
   const pts = located(adv).map(s => s.place);
-  return adv.origin ? [adv.origin, ...pts, adv.origin] : pts;
+  return adv.origin ? [adv.origin, ...pts, adv.finish || adv.origin] : pts;
 };
+// Where the day ends: home, or the night's stay on day 1 of a weekend trip (adv.finish).
+const endLabel = adv => adv.finish ? `Arrive at ${adv.finish.label}` : 'Back home';
+const beHome = adv => adv.finish ? `reach ${esc(adv.finish.label)}` : 'be home';
 const routeKey = adv => routePoints(adv).map(p => `${p.lat.toFixed(4)},${p.lon.toFixed(4)}`).join(';');
 
-// Times for every stop: leave at start, drive each leg, stay at each stop, drive home.
+// Times for every stop: leave at start, drive each leg, stay at each stop, drive home (or to the night's stay).
 function schedule(adv) {
   const route = adv.research?.route;
   const legs = route && route.key === routeKey(adv) ? route.legs : [];
@@ -385,6 +388,8 @@ function gearList(adv) {
   if (cats.has('sight')) add('Camera', 'Comfortable shoes');
   if (adv.type === 'snow') add('Waterproof gloves', 'Thermal layers', 'Goggles', 'Extra socks');
   if (adv.origin) add('Car keys', 'Road-trip playlist');
+  // Day 1 of a weekend ends with a night away.
+  if (adv.trip?.day === 1) add('Overnight bag and a change of clothes', 'Toothbrush and toiletries', 'Any medicines', ...(adv.trip.stay?.kind === 'camp' ? ['Tent, sleeping bags and pads', 'Headlamp or flashlight', 'Warm layer for the night'] : []));
   if (adv.dog) add('Leash', 'Poop bags', 'Dog water and a bowl', 'Dog treats', 'Old towel for the car');
   const d = wxDay(adv)?.daily;
   if ((d?.precipitation_probability_max?.[0] ?? 0) >= 50) add('Rain jacket', 'Umbrella');

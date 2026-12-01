@@ -15,7 +15,7 @@ Tags: `[bug]` something broken · `[feature]` new section or ability · `[polish
 
 ## In review
 
-- [ ] Trip day! leave-time card on Home: countdown, better leave time, running-late check
+- [ ] Weekend trips: two-day ideas with a night at a campground or hotel
 
 ## Needs the owner
 
@@ -31,6 +31,7 @@ Tags: `[bug]` something broken · `[feature]` new section or ability · `[polish
 
 ## Done
 
+- [x] Trip day! leave-time card on Home (#35)
 - [x] Bringing the dog: dog-friendly trip ideas and plan warnings (#34)
 - [x] Your adventure map on the You screen (#33)
 - [x] Air quality and smoke warnings on plans (#32)

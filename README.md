@@ -24,6 +24,7 @@ A phone-first web app for planning day-trip adventures. Add it to your home scre
 - **Ready for tomorrow?**: the day before a trip, Home shows a short checklist: the forecast and what to wear, when to leave and set an alarm, how much is packed, tickets to sort out, anything to check, and a fuel reminder for long drives.
 - **Trip day!**: on the morning of a trip, Home counts down to your leave time. It suggests leaving later when the first stop opens later, or earlier to beat weekend trailhead crowds. If you're running late, it shows when you'd arrive now and which stops would be closed by then.
 - **Your adventure map**: the You screen shows a map with a pin for every finished trip. Tap a pin to open that trip. Map images come from OpenStreetMap.
+- **Weekend trips**: tick Make it a weekend in Trip ideas (or tell Pip "overnight" or "weekend away"). Each idea becomes two days: day 1 ends at a campground, motel or hotel nearby, and day 2 visits a second place before heading home. Saving keeps both days as linked plans, with the stay, a link to the other day, and overnight things added to packing. Planerr can't check if a place has room, so book ahead.
 - **Bringing the dog**: a checkbox in Trip ideas and on any plan (Pip picks it up too when you mention a dog). Trip ideas skip national parks and monuments, which mostly keep dogs off trails, and indoor days. They put dog-friendly trails and restaurants with outdoor seating first. Plans flag stops the map says don't allow dogs and add dog things to packing.
 - **Morning briefing**: a welcome, the weather and what to wear, when to leave, today's route, warnings, a tickets check and a packing check.
 - **Live mode**: next stop, one-tap navigation, mark stops done, nearby food.
@@ -182,6 +183,7 @@ You can also browse them in **Table Editor → feedback**.
 - `js/ideas.js`: the trip idea generator
 - `js/wishlist.js`: the Want to go list
 - `js/evening.js`: the Ready for tomorrow? card on Home
+- `js/weekend.js`: weekend trip ideas (day 2, places to stay) and the Weekend trip card on plans
 - `js/leave.js`: the Trip day! leave-time card on Home
 - `js/map.js`: the adventure map on the You screen
 - `sw.js`, `manifest.webmanifest`, `icons/`: install and offline support
