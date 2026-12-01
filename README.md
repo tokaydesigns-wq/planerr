@@ -22,6 +22,7 @@ A phone-first web app for planning day-trip adventures. Add it to your home scre
 - **Tickets**: flags stops that likely need advance tickets, links the official site when OpenStreetMap lists it, and gives step-by-step buying instructions for your date, arrival time and group.
 - **Hike supplies**: water per person sized to your time on the trail, plus gear chosen from the forecast (rain, UV, cold, heat, sunset, smoke).
 - **Ready for tomorrow?**: the day before a trip, Home shows a short checklist: the forecast and what to wear, when to leave and set an alarm, how much is packed, tickets to sort out, anything to check, and a fuel reminder for long drives.
+- **Trip day!**: on the morning of a trip, Home counts down to your leave time. It suggests leaving later when the first stop opens later, or earlier to beat weekend trailhead crowds. If you're running late, it shows when you'd arrive now and which stops would be closed by then.
 - **Your adventure map**: the You screen shows a map with a pin for every finished trip. Tap a pin to open that trip. Map images come from OpenStreetMap.
 - **Bringing the dog**: a checkbox in Trip ideas and on any plan (Pip picks it up too when you mention a dog). Trip ideas skip national parks and monuments, which mostly keep dogs off trails, and indoor days. They put dog-friendly trails and restaurants with outdoor seating first. Plans flag stops the map says don't allow dogs and add dog things to packing.
 - **Morning briefing**: a welcome, the weather and what to wear, when to leave, today's route, warnings, a tickets check and a packing check.
@@ -181,6 +182,7 @@ You can also browse them in **Table Editor → feedback**.
 - `js/ideas.js`: the trip idea generator
 - `js/wishlist.js`: the Want to go list
 - `js/evening.js`: the Ready for tomorrow? card on Home
+- `js/leave.js`: the Trip day! leave-time card on Home
 - `js/map.js`: the adventure map on the You screen
 - `sw.js`, `manifest.webmanifest`, `icons/`: install and offline support
 - `supabase.sql`, `config.js`: community feed
