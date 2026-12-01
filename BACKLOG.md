@@ -15,6 +15,7 @@ Tags: `[bug]` something broken · `[feature]` new section or ability · `[polish
 
 ## In review
 
+- [ ] Adventure map: route lines show the drive for each finished trip
 - [ ] Weekend trips: two-day ideas with a night at a campground or hotel
 
 ## Needs the owner
