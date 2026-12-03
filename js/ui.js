@@ -484,6 +484,7 @@ function familyCard(adv) {
 function gearCard(adv) {
   const kit = hikeKit(adv);
   const done = adv.packing.filter(p => p.done).length;
+  const missing = missingAlwaysBring(adv);
   return `${kit ? `<section class="card" id="gear"><div class="card-head"><h2>Hike supplies</h2><span class="pill line">${fmtDur(kit.hikeMin)} on trail</span></div>
       <div class="list">${kit.kit.map(k => `<div class="check" style="cursor:default"><span>🎒</span><span><b>${esc(k.item)}</b><small>${esc(k.why)}</small></span></div>`).join('')}</div></section>` : ''}
     <section class="card" id="${kit ? 'packing' : 'gear'}">
@@ -491,6 +492,7 @@ function gearCard(adv) {
       <div class="progress"><div style="width:${adv.packing.length ? done / adv.packing.length * 100 : 0}%"></div></div>
       <div>${adv.packing.map(p => `<label class="check ${p.done ? 'done' : ''}"><input type="checkbox" data-pack="${p.id}" ${p.done ? 'checked' : ''}><span>${esc(p.text)}</span></label>`).join('')}</div>
       <form class="row" data-form="pack"><input type="text" name="item" placeholder="Add an item" aria-label="Add packing item"><button class="btn sm">Add</button></form>
+      ${missing.length ? `<button class="btn sm ghost" data-act="ab-fill" style="justify-self:start">Add your always-bring items (${missing.length})</button>` : ''}
     </section>`;
 }
 
@@ -823,6 +825,13 @@ function you() {
       <div class="field"><span>Units</span><div class="chips"><button class="chip ${p.units === 'imperial' ? 'on' : ''}" data-act="units" data-u="imperial">°F · miles</button><button class="chip ${p.units === 'metric' ? 'on' : ''}" data-act="units" data-u="metric">°C · km</button></div></div>
     </section>
     <section class="card">
+      <h2>Always bring</h2>
+      <p class="small muted">Added to the packing list of every new plan.</p>
+      ${p.alwaysBring.length ? `<div>${p.alwaysBring.map((t, i) => `<div class="check" style="cursor:default"><span style="flex:1;min-width:0">${esc(t)}</span><button class="icon-btn" data-act="ab-del" data-i="${i}" aria-label="Remove ${esc(t)}">✕</button></div>`).join('')}</div>`
+        : '<p class="small muted">Nothing yet. Try sunscreen, a first-aid kit or a phone charger.</p>'}
+      <form class="row" data-form="ab"><input type="text" name="item" maxlength="80" placeholder="Add an item" aria-label="Add an always-bring item"><button class="btn sm">Add</button></form>
+    </section>
+    <section class="card">
       <h2>Your taste</h2>
       <div class="field"><span>Dietary needs</span><div class="chips">${Object.entries(DIETS).map(([k, l]) => `<button class="chip ${p.diet.includes(k) ? 'on' : ''}" data-act="diet" data-d="${k}">${l}</button>`).join('')}</div></div>
       ${taste.length ? `<div class="bars">${taste.map(([k, v]) => `<div class="bar"><span>${cuisineInfo(k)[1]} ${esc(cuisineInfo(k)[0])}</span><div class="track"><div style="width:${v / max * 100}%"></div></div><span class="n">${Math.round(v)}</span></div>`).join('')}</div>`
@@ -994,6 +1003,11 @@ document.addEventListener('click', async e => {
     case 'kid-del': state.family.kids = state.family.kids.filter(k => k.id !== el.dataset.kid); save(); keepScroll(); return;
     case 'fam-plan': { const c = newAdventure({ type: el.dataset.type, familyMode: true }); c._for = 'new'; ui.draft = c; ui.keepDraft = true; go('new'); return; }
     // you
+    case 'ab-del': state.profile.alwaysBring.splice(+el.dataset.i, 1); save(); keepScroll(); return;
+    case 'ab-fill': {
+      const n = missingAlwaysBring(adv).length;
+      refreshPacking(adv); save(); keepScroll(); toast(`Added ${n} item${n === 1 ? '' : 's'}`); return;
+    }
     case 'feedback-send': await sendFeedback(el); return;
     case 'count-visits': state.profile.countVisits = state.profile.countVisits === false; save(); keepScroll(); toast(state.profile.countVisits ? 'Visit count on' : 'Visit count off'); return;
     case 'units': state.profile.units = el.dataset.u; staleCheck(); save(); keepScroll(); return;
@@ -1111,6 +1125,14 @@ document.addEventListener('submit', e => {
     adv.packing.push({ id: uid(), text, done: false }); save();
     const y = window.scrollY; render(); window.scrollTo(0, y);
     $('[data-form="pack"] input')?.focus();
+  }
+  if (f.dataset.form === 'ab') {
+    const text = f.item.value.trim(), list = state.profile.alwaysBring;
+    if (!text) return;
+    if (list.some(t => t.toLowerCase() === text.toLowerCase())) { toast('Already on your list'); return; }
+    list.push(text); save();
+    const y = window.scrollY; render(); window.scrollTo(0, y);
+    $('[data-form="ab"] input')?.focus();
   }
   if (f.dataset.form === 'kid') {
     const age = Math.round(num(f.age.value, -1));
