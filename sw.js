@@ -1,6 +1,6 @@
 // Offline support: the app's own files are cached so Planerr opens without signal.
 // Live data (weather, maps, photos) always goes to the network.
-const CACHE = 'planerr-v42';
+const CACHE = 'planerr-v43';
 const SHELL = ['./', 'index.html', 'styles.css', 'config.js', 'js/core.js', 'js/services.js', 'js/closures.js', 'js/art.js', 'js/ui.js', 'js/ideas.js', 'js/weekend.js', 'js/chat.js', 'js/trails.js', 'js/photos.js', 'js/spend.js', 'js/share.js', 'js/welcome.js', 'js/wishlist.js', 'js/evening.js', 'js/leave.js', 'js/map.js', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png'];
 
 self.addEventListener('install', e => {
