@@ -577,7 +577,18 @@ h1, h2, h3, .type-opt, .greet, .field > span { overflow-wrap: anywhere; }
 /* Your adventure map (You screen): OpenStreetMap tiles with a pin per finished trip */
 .adv-map { position: relative; overflow: hidden; border-radius: 16px; border: 2px solid var(--outline); background: var(--surface-2); }
 .adv-map-tiles img { position: absolute; width: 256px; height: 256px; max-width: none; user-select: none; }
+/* Route lines sit between the tiles and the pins. A pale halo keeps the coral readable on busy tiles;
+   the lines are a little see-through so overlapping drives look darker. */
+.adv-map-routes { position: absolute; left: calc(50% - 320px); top: 0; pointer-events: none; overflow: visible; }
+.adv-map-routes polyline { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.adv-map-routes .r-halo { stroke: #FFFFFF; stroke-width: 6; opacity: .75; }
+.adv-map-routes .r-line { stroke: var(--coral); stroke-width: 3; opacity: .8; }
+.adv-map-routes .r-home { fill: var(--pine); stroke: #FFFFFF; stroke-width: 2.5; }
 .map-pin { position: absolute; transform: translate(-50%, -50%); display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--surface); border: 2.5px solid var(--coral); text-decoration: none; font-size: 1rem; line-height: 1; box-shadow: 0 2px 6px rgba(0,0,0,.3); }
 .map-pin:focus-visible { outline: 3px solid var(--outline); outline-offset: 2px; }
 .adv-map-credit { position: absolute; right: 0; bottom: 0; padding: 2px 6px; font-size: .68rem; background: rgba(255,255,255,.85); color: #13241F; border-top-left-radius: 8px; text-decoration: none; }
-@media (prefers-color-scheme: dark) { .adv-map-tiles img { filter: invert(1) hue-rotate(180deg) brightness(.85) contrast(.9); } }
+@media (prefers-color-scheme: dark) {
+  .adv-map-tiles img { filter: invert(1) hue-rotate(180deg) brightness(.85) contrast(.9); }
+  .adv-map-routes .r-halo { stroke: #0B1513; opacity: .7; }
+  .adv-map-routes .r-home { fill: var(--sun); stroke: #0B1513; }
+}
