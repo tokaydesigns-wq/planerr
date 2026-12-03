@@ -18,6 +18,7 @@ Tags: `[bug]` something broken · `[feature]` new section or ability · `[polish
 - [ ] Always bring: a list on You that's added to every plan's packing list
 - [ ] Adventure map: route lines show the drive for each finished trip
 - [ ] Weekend trips: two-day ideas with a night at a campground or hotel
+- [ ] Swap the night's stay on a weekend idea for another place nearby
 
 ## Needs the owner
 

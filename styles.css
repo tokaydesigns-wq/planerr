@@ -252,6 +252,9 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--c
 .li .ic { width: 44px; height: 44px; border-radius: 14px; background: linear-gradient(145deg, var(--surface-2), color-mix(in srgb, var(--sun) 25%, var(--surface-2))); display: grid; place-items: center; font-size: 1.35rem; }
 .li .main { min-width: 0; display: grid; gap: 2px; }
 .li .main b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Stay options on a weekend idea: let long names wrap instead of cutting off. */
+.stay-opt .main b { white-space: normal; overflow-wrap: anywhere; }
+.stay-opt:last-child { border-bottom: 0; }
 .li .acts { display: flex; gap: 6px; }
 
 .check { display: flex; gap: 12px; align-items: center; padding: 9px 0; border-bottom: 1px solid var(--line); cursor: pointer; }

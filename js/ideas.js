@@ -516,15 +516,29 @@ function stopsCard(p, title) {
     </section>`;
 }
 
+// The other stays nearby, each with a Stay here button (until the idea is saved).
+function stayOptions(p, i) {
+  const w = p.weekend, main = p.adv.stops.find(s => s.main);
+  if (!w.others?.length) return '';
+  if (p.saved) return `<p class="small muted">Also nearby: ${w.others.map(o => esc(o.name)).join(', ')}. Saved plans keep their stay.</p>`;
+  const row = (o, k) => `<div class="li stay-opt"><div class="ic" aria-hidden="true">${o.kind === 'camp' ? '⛺' : '🛏️'}</div>
+      <div class="main"><b>${esc(o.name)}</b><span class="small muted">${STAY_LABEL[o.kind]} · ${dist(haversine(o, main.place))} from ${esc(main.name)}</span></div>
+      ${k == null ? '<span class="pill">✓ Your stay</span>' : `<button class="btn sm" data-act="idea-stay-swap" data-i="${i}" data-k="${k}" ${swappingStay ? 'disabled' : ''}>Stay here</button>`}</div>`;
+  return `<h3 class="small muted" style="margin:6px 0 0">Other places nearby</h3>
+    <div class="stack" style="gap:0">${w.stay.placeholder ? '' : row(w.stay, null)}${w.others.map(row).join('')}</div>
+    ${swappingStay ? '<span class="loading"><span class="spin"></span>Checking the drives…</span>' : ''}`;
+}
+let swappingStay = false;
+
 // Where you'd sleep on a weekend idea, with a couple of other options nearby.
-function stayCard(w) {
-  const s = w.stay;
+function stayCard(p, i) {
+  const w = p.weekend, s = w.stay;
   return `<section class="card">
       <h2>${s.kind === 'camp' ? '⛺' : '🛏️'} Where you’ll stay</h2>
       ${s.placeholder ? `<p>No ${s.kind === 'camp' ? 'campgrounds' : 'hotels or motels'} are mapped near here. Save the plan and search nearby, or try Either for the kind of stay.</p>`
         : `<p><b>${esc(s.name)}</b><br><span class="small muted">${STAY_LABEL[s.kind]} · about ${money(s.cost)} a night</span></p>
       <div class="row wrap"><a class="pill line" href="${mapsDir(s)}" target="_blank" rel="noopener">Directions ↗</a>${s.website ? `<a class="pill line" href="${esc(s.website)}" target="_blank" rel="noopener">Website ↗</a>` : ''}</div>`}
-      ${w.others?.length ? `<p class="small muted">Also nearby: ${w.others.map(o => esc(o.name)).join(', ')}.</p>` : ''}
+      ${stayOptions(p, i)}
       <p class="note">Book ahead. Planerr can’t check if it has room. Prices are rough guesses.</p>
     </section>`;
 }
@@ -566,7 +580,7 @@ function ideaDetail(i) {
     </section>` : ''}
 
     ${stopsCard(p, p.weekend ? `Day 1 · ${fmtDate(a.date, { weekday: 'long' })}` : 'Stop by stop')}
-    ${p.weekend ? stayCard(p.weekend) + stopsCard(p.weekend.day2, `Day 2 · ${fmtDate(p.weekend.day2.adv.date, { weekday: 'long' })}`) : ''}
+    ${p.weekend ? stayCard(p, i) + stopsCard(p.weekend.day2, `Day 2 · ${fmtDate(p.weekend.day2.adv.date, { weekday: 'long' })}`) : ''}
 
     <section class="card">
       <h2>Cost breakdown</h2>
@@ -695,6 +709,17 @@ document.addEventListener('click', async e => {
       await generateIdeas(el.dataset.act === 'idea-shuffle');
       $$('[data-act="idea-go"]').forEach(b => { b.disabled = false; });
       return;
+    case 'idea-stay-swap': {
+      restoreIdeas();
+      const plan = ui.ideas?.plans?.[+el.dataset.i];
+      if (!plan?.weekend || plan.saved || swappingStay) return;
+      swappingStay = true; rerender();
+      try { await swapStay(plan, +el.dataset.k); save(); toast(`Staying at ${plan.weekend.stay.name}. Times and costs updated.`); }
+      catch (err) { toast('Couldn’t check the drive to that stay. Try again in a moment.'); }
+      swappingStay = false;
+      if (parseRoute().view === 'idea') rerender();
+      return;
+    }
     case 'idea-save': {
       restoreIdeas();
       const plan = ui.ideas.plans[+el.dataset.i], adv = plan.adv;

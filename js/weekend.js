@@ -70,10 +70,14 @@ async function planWeekend(c, inp, cands, taken) {
 }
 
 // Join day 1 and day 2 into one weekend idea: total cost, the stay, and links between the two plans.
+// A night's cost: one campsite, or a hotel room for every 4 people.
+const stayCostFor = (kind, people) => STAY_COST[kind] * (kind === 'hotel' ? Math.ceil(people / 4) : 1);
+const stayInfo = (s, cost) => ({ id: s.id || null, name: s.name, kind: s.kind, lat: s.lat, lon: s.lon, website: s.website || null, phone: s.phone || null, placeholder: !!s.placeholder, cost });
+
 function joinWeekend(p, p2, wk, inp) {
   const people = inp.people + (inp.familyMode ? state.family.kids.length : 0);
-  const stayCost = STAY_COST[wk.stay.kind] * (wk.stay.kind === 'hotel' ? Math.ceil(people / 4) : 1);
-  const tripId = uid(), stay = { name: wk.stay.name, kind: wk.stay.kind, lat: wk.stay.lat, lon: wk.stay.lon, website: wk.stay.website || null, phone: wk.stay.phone || null, placeholder: !!wk.stay.placeholder, cost: stayCost };
+  const stayCost = stayCostFor(wk.stay.kind, people);
+  const tripId = uid(), stay = stayInfo(wk.stay, stayCost);
   const each = inp.budget ? Math.max(0, Math.round((inp.budget - stayCost) / 2)) : 0;
   p.adv.trip = { id: tripId, day: 1, other: p2.adv.id, stay };
   p2.adv.trip = { id: tripId, day: 2, other: p.adv.id, stay };
@@ -85,6 +89,39 @@ function joinWeekend(p, p2, wk, inp) {
   p.reasons.splice(1, 0, `🏕️ 2 days, 1 night`);
   if (p2.wx) p.reasons.push(`Day 2: ${wmo(p2.wx.code)[0]} ${Math.round(p2.wx.hi)}°`);
   return p;
+}
+
+// Swap a weekend idea's night for one of the other stays nearby. Stops stay the same; only the drive
+// to the stay (end of day 1) and from it (start of day 2) change, so day 2's times shift by the difference.
+async function swapStay(p, k) {
+  const w = p.weekend, p2 = w.day2, next = w.others[k];
+  const main1 = p.adv.stops.find(s => s.main).place, main2 = p2.adv.stops.find(s => s.main).place;
+  const [back, out] = await API.driveTable(next, [main1, main2]);
+  if (!back || !out) throw new Error('no route');
+  const a = p.adv, people = a.people + (a.familyMode ? state.family.kids.length : 0);
+  const stay = stayInfo(next, stayCostFor(next.kind, people));
+  const place = { label: next.name, sub: STAY_LABEL[next.kind], lat: next.lat, lon: next.lon, osm: next.id || null };
+  // Day 1 ends at the new stay.
+  p.home += back.min - p.backMin;
+  p.backMin = back.min; p.backKm = back.km;
+  p.fuel = fuelCost(p.km + back.km);
+  a.finish = place;
+  // Day 2 starts there: every time moves by the change in the first drive.
+  const shift = out.min - p2.drive;
+  p2.times = p2.times.map(t => t + shift); p2.home += shift;
+  p2.drive = out.min; p2.km = out.km;
+  p2.fuel = fuelCost(out.km + p2.backKm);
+  p2.cost = p2.adv.stops.reduce((t, s) => t + s.cost, 0) + p2.fuel;
+  p2.reasons[0] = `🚗 ${fmtDur(out.min)} there`;
+  p2.adv.origin = { ...place };
+  // The old stay goes back on the list of options, in the new one's place.
+  const old = w.stay;
+  w.others.splice(k, 1, ...(old.placeholder ? [] : [{ id: old.id, name: old.name, kind: old.kind, lat: old.lat, lon: old.lon, website: old.website, phone: old.phone }]));
+  w.stay = stay;
+  a.trip.stay = { ...stay }; p2.adv.trip.stay = { ...stay };
+  if (p.tripBudget) a.budget = p2.adv.budget = Math.max(0, Math.round((p.tripBudget - stay.cost) / 2));
+  p.cost = a.stops.reduce((t, s) => t + s.cost, 0) + p.fuel + p2.cost + stay.cost;
+  p.overBudget = !!p.tripBudget && p.cost > p.tripBudget;
 }
 
 // On a saved plan: which day this is, the night's stay, and a link to the other day.
