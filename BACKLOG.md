@@ -15,10 +15,7 @@ Tags: `[bug]` something broken · `[feature]` new section or ability · `[polish
 
 ## In review
 
-- [ ] Always bring: a list on You that's added to every plan's packing list
-- [ ] Adventure map: route lines show the drive for each finished trip
-- [ ] Weekend trips: two-day ideas with a night at a campground or hotel
-- [ ] Swap the night's stay on a weekend idea for another place nearby
+- [ ] Gas and restrooms: last gas before the farthest stop and restroom stops on long drives
 
 ## Needs the owner
 
@@ -34,6 +31,10 @@ Tags: `[bug]` something broken · `[feature]` new section or ability · `[polish
 
 ## Done
 
+- [x] Swap the night's stay on a weekend idea (#39)
+- [x] Adventure map: route lines for each trip (#38)
+- [x] Always bring list (#37)
+- [x] Weekend trips: two-day ideas with a night away (#36)
 - [x] Trip day! leave-time card on Home (#35)
 - [x] Bringing the dog: dog-friendly trip ideas and plan warnings (#34)
 - [x] Your adventure map on the You screen (#33)

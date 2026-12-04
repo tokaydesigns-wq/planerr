@@ -23,6 +23,7 @@ A phone-first web app for planning day-trip adventures. Add it to your home scre
 - **Hike supplies**: water per person sized to your time on the trail, plus gear chosen from the forecast (rain, UV, cold, heat, sunset, smoke).
 - **Ready for tomorrow?**: the day before a trip, Home shows a short checklist: the forecast and what to wear, when to leave and set an alarm, how much is packed, tickets to sort out, anything to check, and a fuel reminder for long drives.
 - **Trip day!**: on the morning of a trip, Home counts down to your leave time. It suggests leaving later when the first stop opens later, or earlier to beat weekend trailhead crowds. If you're running late, it shows when you'd arrive now and which stops would be closed by then.
+- **Gas and restrooms**: on plans with about 50 miles or more of driving, the last gas station before your farthest stop (with a warning when it's 25+ miles out), and a rest area or public restroom near the middle of each long drive. From OpenStreetMap.
 - **Your adventure map**: the You screen shows a map with a pin for every finished trip and a coral line for the drive it took (weekend trips show both days), plus a dot for home. Tap a pin to open that trip. Map images come from OpenStreetMap.
 - **Weekend trips**: tick Make it a weekend in Trip ideas (or tell Pip "overnight" or "weekend away"). Each idea becomes two days: day 1 ends at a campground, motel or hotel nearby, and day 2 visits a second place before heading home. Saving keeps both days as linked plans, with the stay, a link to the other day, and overnight things added to packing. Planerr can't check if a place has room, so book ahead.
 - **Always bring**: on You, list the things you take on every trip (sunscreen, first-aid kit…). They're added to the packing list of every new plan, and older plans get a button to add them.
@@ -188,6 +189,7 @@ You can also browse them in **Table Editor → feedback**.
 - `js/weekend.js`: weekend trip ideas (day 2, places to stay) and the Weekend trip card on plans
 - `js/leave.js`: the Trip day! leave-time card on Home
 - `js/map.js`: the adventure map on the You screen
+- `js/gas.js`: last gas and restroom stops on long drives
 - `sw.js`, `manifest.webmanifest`, `icons/`: install and offline support
 - `supabase.sql`, `config.js`: community feed
 - `v1/index.html`: the original desktop planner
