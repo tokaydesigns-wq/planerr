@@ -312,6 +312,41 @@ function rainStops(adv) {
     return !TICKET_TOURISM.has(t) && !/museum|gallery|aquarium|library|cinema|theat/i.test(s.name);
   });
 }
+// Thunderstorms at an hour of the day: 'likely' when the forecast says thunder, 'possible' when the air is
+// unstable (CAPE, the energy that builds storm clouds, 1000+) and rain is on the cards. Null otherwise.
+const THUNDER_CODES = new Set([95, 96, 99]);
+function stormAt(adv, min) {
+  const x = wxAt(adv, min), cape = wxDay(adv)?.hourly?.cape?.[Math.floor(min / 60)];
+  if (!x) return null;
+  if (THUNDER_CODES.has(x.code)) return 'likely';
+  return cape >= 1000 && x.rain >= 30 ? 'possible' : null;
+}
+// Outdoor stops with a storm forecast while you're there: the stop, the first stormy hour and how sure.
+function stormStops(adv) {
+  if (!wxDay(adv)?.hourly) return [];
+  const sch = schedule(adv);
+  return adv.stops.map((s, i) => {
+    if (!OUTDOOR.has(s.cat) || !s.place) return null;
+    const { arrive, depart } = sch.rows[i];
+    for (let m = Math.floor(arrive / 60) * 60; m <= Math.min(depart, 1439); m += 60) {
+      const lv = stormAt(adv, m);
+      if (lv) return { s, i, at: Math.max(m, arrive), lv };
+    }
+    return null;
+  }).filter(Boolean);
+}
+// The alert for one stormy stop. Hikes get a "be off high ground by" time and, if it helps, an earlier start.
+function stormAlert(adv, x) {
+  const word = x.lv === 'likely' ? 'likely' : 'possible', when = fmtTime(Math.floor(x.at / 60) * 60);
+  if (x.s.cat === 'hike') {
+    const safe = Math.floor(x.at / 60) * 60 - 60, depart = schedule(adv).rows[x.i].depart, start = toMin(adv.start) - (depart - safe);
+    const early = depart > safe && start >= 5 * 60 ? ` Leaving at ${fmtTime(start)} would get you down in time.` : depart > safe ? ' Or pick a lower, shorter trail.' : '';
+    return { lv: x.lv === 'likely' ? 'bad' : 'warn', ic: '⛈️', t: `Thunderstorms ${word} around ${when} at <b>${esc(x.s.name)}</b>. Be off peaks and ridges by <b>${fmtTime(Math.max(safe, 0))}</b>, and turn back if you hear thunder.${early}` };
+  }
+  const where = x.s.cat === 'water' ? 'Get off the water and the beach' : 'Head indoors or to your car';
+  return { lv: 'warn', ic: '⛈️', t: `Thunderstorms ${word} around ${when} at <b>${esc(x.s.name)}</b>. ${where} when you hear thunder.` };
+}
+
 const tempHot = () => imperial() ? 85 : 29;
 const tempCold = () => imperial() ? 45 : 7;
 
@@ -372,6 +407,8 @@ function hikeKit(adv) {
   if (ss == null || lastHike > ss - 90) kit.push({ item: 'Headlamp with fresh batteries', why: ss ? `Sunset is ${fmtTime(ss)}, close to when you finish.` : 'In case the hike runs late.' });
   const air = worstAir(adv);
   if (air && air.aqi > 150) kit.push({ item: 'N95 masks', why: `Air quality up to ${air.aqi} that day. A well-fitted N95 filters smoke.` });
+  const storm = stormStops(adv).find(x => x.s.cat === 'hike');
+  if (storm) kit.push({ item: 'A turnaround time', why: `Storms ${storm.lv} from about ${fmtTime(Math.floor(storm.at / 60) * 60)}. Agree a time to turn back, even short of the top.` });
   if (hikeMin >= 180) kit.push({ item: 'Trekking poles', why: 'They save your knees on long descents.' });
   const m = new Date(adv.date + 'T12:00').getMonth();
   if (m >= 4 && m <= 8) kit.push({ item: 'Insect repellent', why: 'Bugs are out in summer.' });
@@ -448,9 +485,11 @@ function alertsFor(adv) {
   });
   if (adv.end && sch.home > toMin(adv.end)) out.push({ lv: 'warn', ic: '⏰', t: `You'd be back at <b>${fmtTime(sch.home)}</b>, ${fmtDur(sch.home - toMin(adv.end))} after your ${fmtTime(toMin(adv.end))} goal. Shorten a stop or leave earlier.` });
   if (w) {
+    const storms = stormStops(adv);
+    storms.forEach(x => out.push(stormAlert(adv, x)));
     adv.stops.forEach((s, i) => {
       const x = wxAt(adv, sch.rows[i].arrive);
-      if (x && OUTDOOR.has(s.cat) && x.rain >= 50) out.push({ lv: 'warn', ic: '☔', t: `${x.rain}% chance of rain at <b>${esc(s.name)}</b>. Have an indoor backup.` });
+      if (x && OUTDOOR.has(s.cat) && x.rain >= 50 && !storms.some(y => y.s === s)) out.push({ lv: 'warn', ic: '☔', t: `${x.rain}% chance of rain at <b>${esc(s.name)}</b>. Have an indoor backup.` });
     });
     const lastOutdoor = adv.stops.reduce((a, s, i) => OUTDOOR.has(s.cat) ? sch.rows[i].depart : a, 0);
     if (ss && lastOutdoor > ss) out.push({ lv: 'warn', ic: '🌙', t: `You'd still be outdoors after sunset (${fmtTime(ss)}). Bring a headlamp or move that stop earlier.` });
