@@ -70,6 +70,7 @@ const STEP_LABELS = {
   stay: () => 'Finding day 2 and a place to stay',
   food: () => 'Finding food you’ll like',
   photos: () => 'Getting photos and sights nearby',
+  fill: () => 'Finding a park to fill your free time',
 };
 
 const reachKm = inp => Math.min(260, inp.maxDrive * 1.05);
@@ -267,6 +268,23 @@ function makePlan(inp, c, food, ex, leg) {
   const lunchBy = 14 * 60 - (start + drive) - 10;
   if (slack > 30) main.dur = Math.max(main.dur, Math.min(main.dur + slack - 20, Math.round(IDEA_DUR[c.type] * 1.6), lunchBy));
   else if (slack < 0) main.dur = Math.max(45, main.dur + slack);
+  // Time still free after that gets up to 2 nearby parks or gardens (ex.fill, see fillerSpots).
+  const fills = (ex.fill || []).filter(f => !stops.some(s => s.name === f.name || (s.place && haversine(s.place, f) < 0.15)));
+  const filled = [];
+  for (const [k, f] of fills.entries()) {
+    const room = window - reserve - 30 - used();
+    if (filled.length === 2 || room < f.min) break;
+    // Leave room for a second stop when there's another to add.
+    const share = !filled.length && fills[k + 1] ? room / 2 : room;
+    const dur = Math.round(Math.min(f.max, Math.max(f.min, share)) / 5) * 5;
+    filled.push(f.kind);
+    stops.push(newStop({
+      name: f.name, cat: f.paid ? 'fun' : 'sight', dur, cost: f.paid ? 15 * people : 0, tip: `A ${f.kind} nearby to fill your free time.`,
+      place: { label: f.name, sub: f.kind === 'garden' ? 'Garden' : 'Park', lat: f.lat, lon: f.lon, osm: f.id },
+      url: f.website, filler: true,
+      priceNote: f.paid ? `Entry fee: about $15 per person × ${who} (check the official site)` : 'Free to visit.',
+    }));
+  }
   if (reserve && start + used() - drive + 10 >= 16 * 60 + 30) stops.push(foodStop(dinner, 60));
 
   const adv = newAdventure({
@@ -286,6 +304,7 @@ function makePlan(inp, c, food, ex, leg) {
   const match = stops.find(s => s.cuisine?.some(liked));
   if (match) { const k = match.cuisine.find(liked); reasons.push(`${cuisineInfo(k)[1]} ${cuisineInfo(k)[0]} you like`); }
   if (inp.familyMode && kids) reasons.push('👨‍👩‍👧 Family mode');
+  if (filled.length) reasons.push(`🌳 Added ${filled.length > 1 ? '2 stops' : `a ${filled[0]}`} to fill your ${times[stops.findIndex(s => s.filler)] >= 12 * 60 ? 'afternoon' : 'day'}`);
   return { adv, type: c.type, drive, km: out.km, backMin: back.min, backKm: back.km, wx: c.wx, times, home: cur + back.min, cost, fuel, reasons, overBudget: inp.budget && cost > inp.budget, noFood: !food.length, wiki: c.wiki, wdImage: c.image };
 }
 
@@ -360,14 +379,29 @@ async function generateIdeas(shuffle) {
     setStep('photos');
     const extras = await Promise.all(picks.map(c => c.extrasP));
     const extras2 = await Promise.all(picks.map(c => c.wk?.c2.extrasP));
-    run.plans = picks.map((c, i) => {
+    const inp2 = inp.weekend ? { ...inp, date: nextDayStr(inp.date), start: inp.start < '09:00' ? '09:00' : inp.start } : null;
+    const build = (c, i) => {
       if (!c.wk) return makePlan(inp, c, food, extras[i]);
       const { c2, stay } = c.wk, place = { label: stay.label, sub: stay.sub || '', lat: stay.lat, lon: stay.lon, osm: stay.id || null };
       const p = makePlan(inp, c, food, extras[i], { out: c.drive, back: c.wk.d1back, to: place });
-      const inp2 = { ...inp, date: nextDayStr(inp.date), start: inp.start < '09:00' ? '09:00' : inp.start };
       const p2 = makePlan(inp2, c2, food, extras2[i], { out: c.wk.d2out, back: c.wk.d2back, from: place, title: c2.again ? `More of ${c2.name}` : null });
       return joinWeekend(p, p2, c.wk, inp);
-    });
+    };
+    run.plans = picks.map(build);
+
+    // Few sights near a place can leave hours free at the end of the day. For each day with 90+ spare
+    // minutes, look up parks and gardens nearby and plan it again. Give it 15 seconds at most.
+    const spare = p => p && toMin(inp.end) - p.home >= 90;
+    const short = run.plans.map(p => [spare(p), spare(p.weekend?.day2)]);
+    if (short.some(d => d[0] || d[1])) {
+      setStep('fill');
+      const look = Promise.all(picks.map(async (c, i) => {
+        if (short[i][0]) extras[i] = { ...extras[i], fill: await fillerSpots(c, inp, inp.date) };
+        if (short[i][1]) extras2[i] = { ...extras2[i], fill: await fillerSpots(c.wk.c2, inp2, inp2.date) };
+      }));
+      await Promise.race([look, new Promise(r => setTimeout(r, 15000))]);
+      run.plans = picks.map((c, i) => short[i][0] || short[i][1] ? build(c, i) : run.plans[i]);
+    }
     run.plans.forEach((p, i) => { p.access = picks[i].access; p.adv.research.access = picks[i].access; });
     run.status = 'done';
     state.lastIdeas = { plans: run.plans, key, date: inp.date };
@@ -388,6 +422,40 @@ async function pickExtras(c) {
   ]);
   const photo = page || (c.image ? { img: c.image, title: c.name, text: '', url: `https://www.wikidata.org/wiki/${c.id.slice(3)}` } : null);
   return { photo, nearby };
+}
+
+// Parks and gardens within about 5 km of a pick, best known first, for days that end early.
+// Two map searches (one a second), so this only runs for days with time to fill.
+const FILL_SKIP = /playground|community garden|private|school|library|cemetery|golf|tot lot|parking|sports|ball ?field|skate/i;
+async function fillerSpots(c, inp, date) {
+  const km = 5, dLat = km / 111, dLon = dLat / Math.cos(c.lat * Math.PI / 180);
+  const box = [c.lon - dLon, c.lat + dLat, c.lon + dLon, c.lat - dLat].map(n => n.toFixed(5)).join(',');
+  const out = [], seen = new Set();
+  for (const q of ['park', 'garden']) {
+    let rows = [];
+    try { rows = await nominatim({ q, viewbox: box, bounded: 1, limit: 20, extratags: 1 }); } catch (e) { continue; }
+    for (const r of rows) {
+      const t = r.extratags || {}, id = (r.osm_type || 'n')[0].toUpperCase() + r.osm_id, kind = r.type;
+      const known = !!(t.wikidata || t.wikipedia || t.website);
+      if (!r.name || seen.has(id) || !['park', 'garden'].includes(kind) || r.name === c.name || FILL_SKIP.test(r.name)) continue;
+      if (/^(private|no)$/.test(t.access || '') || /community|residential|private/.test(t['garden:type'] || '')) continue;
+      // Small gardens are often parts of a bigger one, so only well-known gardens count.
+      if (kind === 'garden' && !known && +r.importance < 0.1) continue;
+      // Dog parks only with the dog along. With the dog, skip places that say no dogs and gardens that don't say yes.
+      if (inp.dog ? t.dog === 'no' || (kind === 'garden' && t.dog !== 'yes') : /dog park/i.test(r.name)) continue;
+      const pt = { lat: +r.lat, lon: +r.lon };
+      if (reportedClosed({ osm: id }) || reportedClosed({ name: r.name, ...pt }) || closedInfo({ ...t, name: r.name }, date)?.status === 'closed') continue;
+      seen.add(id);
+      out.push({
+        id, name: r.name, kind, ...pt, website: t.website || null, paid: t.fee === 'yes' || !!t.charge,
+        min: kind === 'garden' ? 60 : 45, max: kind === 'garden' ? 120 : known ? 90 : 60,  // a local park needs less time
+        s: +r.importance * 3 + (known ? 0.4 : 0) - haversine(pt, c) / 5,
+      });
+    }
+  }
+  // The best of each kind first, so two fillers aren't both parks when a good garden is close.
+  const ranked = out.sort((a, b) => b.s - a.s), tops = ['park', 'garden'].map(k => ranked.find(f => f.kind === k)).filter(Boolean).sort((a, b) => b.s - a.s);
+  return [...tops, ...ranked.filter(f => !tops.includes(f))].slice(0, 6);
 }
 
 // Plans from the last run survive a reload, so a plan's detail page can be reopened.
@@ -623,7 +691,7 @@ function ideasResultsHTML() {
   const run = ui.ideas, inp = ideaPrefs();
   if (!run) return '';
   if (run.status === 'running') {
-    const order = ['places', 'drive', 'weather', 'access', ...(inp.weekend ? ['stay'] : []), 'food', 'photos'], at = order.indexOf(run.step);
+    const order = ['places', 'drive', 'weather', 'access', ...(inp.weekend ? ['stay'] : []), 'food', 'photos', ...(run.step === 'fill' ? ['fill'] : [])], at = order.indexOf(run.step);
     return `<section class="card"><div class="drive-anim">${pip('happy', 'bob')}<div class="mini-road"></div></div><h2>Building your plans…</h2><div class="list">${order.map((s, i) => `<div class="li" style="grid-template-columns:28px 1fr">${i < at ? '<span class="pill good">✓</span>' : i === at ? '<span class="spin"></span>' : '<span class="muted">·</span>'}<span class="${i > at ? 'muted' : ''}">${STEP_LABELS[s](inp)}</span></div>`).join('')}</div></section>`;
   }
   if (run.status === 'error') return `<div class="alert warn"><span class="ic">⚠️</span><span>${esc(run.msg)}</span></div>`;

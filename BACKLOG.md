@@ -15,6 +15,7 @@ Tags: `[bug]` something broken · `[feature]` new section or ability · `[polish
 
 ## In review
 
+- [ ] Fill short days: trip ideas add a nearby park or garden when a day would end early
 - [ ] Gas and restrooms: last gas before the farthest stop and restroom stops on long drives
 
 ## Needs the owner
