@@ -154,7 +154,7 @@ const API = {
     const u = units === 'imperial' ? '&temperature_unit=fahrenheit&wind_speed_unit=mph' : '';
     return getJSON(`https://api.open-meteo.com/v1/forecast?latitude=${p.lat}&longitude=${p.lon}&timezone=auto&start_date=${date}&end_date=${date}`
       + '&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,wind_speed_10m_max,sunrise,sunset,uv_index_max'
-      + '&hourly=temperature_2m,precipitation_probability,weather_code' + u);
+      + '&hourly=temperature_2m,precipitation_probability,weather_code,cape' + u);
   },
 
   // Hourly air quality (US AQI) from Open-Meteo. It forecasts about 4 days ahead; later hours come back empty.
