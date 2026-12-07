@@ -34,6 +34,7 @@ that runs at load time:
 | `js/chat.js` | "Plan with Pip" chat: keyword parser `parseTrip()` that fills the trip-idea settings |
 | `js/trails.js` | Recommended trails for hikes (`API.trails`, `trailsCard`) |
 | `js/gas.js` | Last gas and restroom stops on long drives (`gasCard`, `adv.research.gas`) |
+| `js/badges.js` | Badges on You, worked out from finished trips (`BADGE_DEFS`, `badgesCard`). Nothing stored |
 | `js/photos.js` | Trip photo albums per stop, stored in IndexedDB, plus the full-screen viewer |
 | `styles.css` | Everything visual. Colors are tokens on `:root` with dark-mode overrides |
 | `sw.js` | Offline cache |

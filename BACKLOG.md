@@ -17,6 +17,7 @@ Tags: `[bug]` something broken · `[feature]` new section or ability · `[polish
 
 - [ ] Gas and restrooms: last gas before the farthest stop and restroom stops on long drives
 - [ ] Gas reminder on trip day: "fill up first" on Home's Trip day card and in the morning briefing
+- [ ] Badges: milestones from finished trips on the You screen
 
 ## Needs the owner
 
