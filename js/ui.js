@@ -74,7 +74,7 @@ function afterRender(view, id) {
   if ((view === 'a' || view === 'brief') && adv && !adv.research?.at && !ui.busy[id]) runResearch(adv);
   if (view === 'a' && adv && adv.status === 'planned' && adv.research?.at && !ui.busy[id] && rainWet(adv) && rainStops(adv).length
     && adv.research.rain?.key !== rainKey(adv) && !ui.rainBusy[id] && !ui.rainFailed[id]) loadRainSpots(adv);
-  if (view === 'a' && adv && adv.research?.at && !ui.busy[id] && gasDue(adv)) loadGas(adv);
+  if ((view === 'a' || view === 'brief') && adv && adv.research?.at && !ui.busy[id] && gasDue(adv)) loadGas(adv);
   if (view === 'home') { const t = eveningTrip(); if (t && !t.research?.at && !ui.busy[t.id]) runResearch(t); }
   if (view === 'explore' && !ui.community && !ui.loadingCommunity) loadCommunity();
   if (view === 'idea') setupIdeaDetail(id);
@@ -623,11 +623,14 @@ function calendarFile(adv) {
 function briefing(id) {
   const adv = advById(id);
   if (!adv) return detail(id);
-  const sch = schedule(adv), w = wxDay(adv), alerts = alertsFor(adv).filter(a => a.lv !== 'info'), tickets = adv.stops.filter(s => ticketInfo(adv, s));
+  const sch = schedule(adv), w = wxDay(adv), alerts = alertsFor(adv).filter(a => a.lv !== 'info' && !a.gas), tickets = adv.stops.filter(s => ticketInfo(adv, s));
   const h = new Date().getHours(), hi = h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening';
   const d = w?.daily;
   const wear = wearAdvice(d);
   const kids = adv.familyMode ? state.family.kids : [];
+  // The fill-up reminder goes first, with directions to the station.
+  const gas = gasNudge(adv);
+  if (gas) alerts.unshift({ lv: 'warn', ic: '⛽', t: gas.t + (gas.p ? ` <a href="${mapsDir(gas.p)}" target="_blank" rel="noopener">Directions ↗</a>` : '') });
   const dayNote = daysUntil(adv.date) === 0 ? '' : `<div class="alert info"><span class="ic">📅</span><span>This briefing is for ${fmtDate(adv.date, { weekday: 'long', month: 'long', day: 'numeric' })}. You can still start now.</span></div>`;
   return `<div class="brief">
     <div class="row"><a class="icon-btn" href="#/a/${adv.id}" aria-label="Back" style="background:rgba(255,255,255,.6)">${I.back}</a></div>

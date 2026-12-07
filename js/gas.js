@@ -111,21 +111,37 @@ async function loadGas(adv) {
   gasBusy[id] = true; delete gasFailed[id];
   try { await findGas(adv); save(); } catch (e) { gasFailed[id] = true; }
   gasBusy[id] = false;
-  const r = parseRoute(); if (r.view === 'a' && r.id === id) render();
+  // Redraw whichever screen shows it: the plan, the briefing, or Home's Trip day card.
+  const r = parseRoute();
+  if (((r.view === 'a' || r.view === 'brief') && r.id === id) || (r.view === 'home' && todayTrip()?.id === id)) render();
 }
 const gasDue = adv => needsGas(adv) && adv.research.gas?.key !== routeKey(adv) && !gasBusy[adv.id] && !gasFailed[adv.id];
 
 // How far you'd drive with no gas: to the farthest stop and back from the last station.
 const gasWarn = g => !g.last || g.last.before >= GAS_FAR_KM;
 
+// The plan's gas check, when it's up to date and says to fill up first. Otherwise null.
+const gasWarning = adv => { const g = adv.research?.gas; return needsGas(adv) && g?.key === routeKey(adv) && gasWarn(g) ? g : null; };
+
 // A heads-up for the plan's alert list when the last gas is a long way before the farthest stop.
+// Marked `gas` so the briefing can swap in gasNudge, which has a Directions link instead of a jump to the card.
 function gasAlerts(adv) {
-  const g = adv.research?.gas;
-  if (!needsGas(adv) || g?.key !== routeKey(adv) || !gasWarn(g)) return [];
+  const g = gasWarning(adv);
+  if (!g) return [];
   const link = '<a href="#gas" data-act="jump" data-to="gas">Gas and restrooms</a>';
-  return [{ lv: 'warn', ic: '⛽', t: g.last
+  return [{ lv: 'warn', ic: '⛽', gas: true, t: g.last
     ? `Last gas is about ${dist(g.last.before)} before <b>${esc(g.far)}</b>. Fill up on the way in. See ${link}.`
     : `No gas stations mapped for ${dist(g.searched)}+ before <b>${esc(g.far)}</b>. Fill up before you leave. See ${link}.` }];
+}
+
+// The fill-up reminder for the day itself, on Home's Trip day card and in the briefing: text, and the station if
+// there is one (for a Directions link). Null when there's nothing to warn about.
+function gasNudge(adv) {
+  const g = gasWarning(adv), L = g?.last;
+  if (!g) return null;
+  if (!L) return { t: `No gas mapped near <b>${esc(g.far)}</b>, so fill up before you go.` };
+  const where = L.sub ? (L.sub.startsWith('on ') ? ` on ${esc(L.sub.slice(3))}` : ` in ${esc(L.sub)}`) : '';
+  return { t: `Fill up before you leave: the last gas is ${L.name ? `<b>${esc(L.name)}</b>` : 'a station'}${where}, about ${dist(L.before)} before ${esc(g.far)}.`, p: L };
 }
 
 function gasCard(adv) {
