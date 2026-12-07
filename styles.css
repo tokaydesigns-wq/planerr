@@ -30,6 +30,7 @@
   --sky2: #FFF1C9;
   --blob1: rgba(255, 184, 28, .22);
   --blob2: rgba(10, 133, 127, .14);
+  --badge-bg: #FFF4D6; --badge-line: #F2C14E; --badge-ink: #7A4A00; /* earned badge tile */
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
@@ -44,6 +45,7 @@
     --sky2: #F08A6A;
     --blob1: rgba(255, 115, 82, .10);
     --blob2: rgba(60, 199, 191, .08);
+    --badge-bg: #2E2611; --badge-line: #8A6A1E; --badge-ink: #FFD27A;
     color-scheme: dark;
   }
 }
@@ -210,6 +212,16 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--c
 .stat { background: var(--surface); border-radius: 16px; padding: 12px; box-shadow: var(--shadow); border: 1.5px solid color-mix(in srgb, var(--line) 70%, transparent); display: grid; gap: 2px; min-width: 0; }
 .stat .k { font-size: .7rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
 .stat .v { font-family: var(--display); font-size: 1.25rem; font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* Badges on You: earned tiles are gold, locked ones are greyed out with a hint. */
+.badges { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; }
+.badge { display: grid; justify-items: center; align-content: start; gap: 2px; text-align: center; padding: 10px 6px; border-radius: 14px; border: 1.5px dashed var(--line); background: var(--surface-2); min-width: 0; }
+.badge b { font-size: .8rem; line-height: 1.2; color: var(--muted); }
+.badge small { font-size: .7rem; line-height: 1.25; color: var(--muted); overflow-wrap: anywhere; }
+.badge-e { font-size: 1.7rem; line-height: 1.2; filter: grayscale(1); opacity: .45; }
+.badge.got { background: var(--badge-bg); border: 1.5px solid var(--badge-line); }
+.badge.got b { color: var(--ink); }
+.badge.got small { color: var(--badge-ink); font-weight: 600; }
+.badge.got .badge-e { filter: none; opacity: 1; }
 
 /* alerts */
 .alerts { display: grid; gap: 8px; }

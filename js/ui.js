@@ -822,6 +822,7 @@ function you() {
       <div class="stat"><span class="k">Favorite</span><span class="v">${fav ? TYPES[fav[0]].e + ' ' + TYPES[fav[0]].label.split(' ')[0] : '—'}</span></div>
     </div>
     ${adventureMap(done)}
+    ${badgesCard()}
     <section class="card">
       <label class="field"><span>Your name</span><input type="text" id="p-name" data-pf="name" value="${esc(p.name)}" placeholder="Used in your briefing"></label>
       <div class="field"><span>Units</span><div class="chips"><button class="chip ${p.units === 'imperial' ? 'on' : ''}" data-act="units" data-u="imperial">°F · miles</button><button class="chip ${p.units === 'metric' ? 'on' : ''}" data-act="units" data-u="metric">°C · km</button></div></div>
