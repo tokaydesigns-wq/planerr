@@ -15,10 +15,6 @@ Tags: `[bug]` something broken · `[feature]` new section or ability · `[polish
 
 ## In review
 
-- [ ] Gas and restrooms: last gas before the farthest stop and restroom stops on long drives
-- [ ] Gas reminder on trip day: "fill up first" on Home's Trip day card and in the morning briefing
-- [ ] Badges: milestones from finished trips on the You screen
-
 ## Needs the owner
 
 - [ ] `[needs-owner]` Google "temporarily closed" status and in-app Google reviews need a Google Cloud account with billing (Places API). Declined for now.
@@ -33,6 +29,10 @@ Tags: `[bug]` something broken · `[feature]` new section or ability · `[polish
 
 ## Done
 
+- [x] Fill short days: trip ideas add a nearby park or garden (#43)
+- [x] Badges on the You screen (#42)
+- [x] Gas reminder on trip day (#41)
+- [x] Gas and restrooms on long drives (#40)
 - [x] Swap the night's stay on a weekend idea (#39)
 - [x] Adventure map: route lines for each trip (#38)
 - [x] Always bring list (#37)
