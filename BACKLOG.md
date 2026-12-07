@@ -16,6 +16,7 @@ Tags: `[bug]` something broken · `[feature]` new section or ability · `[polish
 ## In review
 
 - [ ] Gas and restrooms: last gas before the farthest stop and restroom stops on long drives
+- [ ] Gas reminder on trip day: "fill up first" on Home's Trip day card and in the morning briefing
 
 ## Needs the owner
 
