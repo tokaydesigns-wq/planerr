@@ -569,6 +569,15 @@ a.pill { text-decoration: none; }
 .sp-dot { display: inline-block; width: 10px; height: 10px; border-radius: 99px; vertical-align: middle; margin: 0 2px 0 6px; }
 .sp-dot.est { background: var(--line); }
 .sp-dot.act { background: var(--teal); }
+.sp-settle { display: grid; gap: 10px; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); }
+.sp-settle h3 { margin: 0; }
+.sp-names { display: grid; gap: 10px; }
+.sp-names input { min-width: 0; width: 100%; }
+.sp-people { display: grid; gap: 6px; }
+.sp-person { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 10px; min-width: 0; font-variant-numeric: tabular-nums; }
+.sp-person b { overflow-wrap: anywhere; }
+.sp-pays { display: grid; gap: 6px; }
+.sp-pay { margin: 0; padding: 10px 12px; border-radius: 12px; background: var(--good-soft); color: var(--good); font-weight: 700; overflow-wrap: anywhere; }
 
 /* ---------- large text: wrap instead of scrolling sideways ---------- */
 .row, .hero-top { flex-wrap: wrap; }
