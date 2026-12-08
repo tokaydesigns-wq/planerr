@@ -34,6 +34,7 @@ that runs at load time:
 | `js/chat.js` | "Plan with Pip" chat: keyword parser `parseTrip()` that fills the trip-idea settings |
 | `js/trails.js` | Recommended trails for hikes (`API.trails`, `trailsCard`) |
 | `js/gas.js` | Last gas and restroom stops on long drives (`gasCard`, `adv.research.gas`) |
+| `js/tides.js` | Tide times at coastal stops and the low-tide nudge (`tideCard`, `tideAlerts`, `adv.research.tides`) |
 | `js/badges.js` | Badges on You, worked out from finished trips (`BADGE_DEFS`, `badgesCard`). Nothing stored |
 | `js/photos.js` | Trip photo albums per stop, stored in IndexedDB, plus the full-screen viewer |
 | `styles.css` | Everything visual. Colors are tokens on `:root` with dark-mode overrides |
@@ -53,7 +54,8 @@ that runs at load time:
 - Nominatim (nominatim.openstreetmap.org): restaurants, opening hours, trail shapes, road tags.
   **Max 1 request a second**. Always go through `nominatim(params, path)` in services.js, which queues.
 - OSRM (router.project-osrm.org): drive times and routes
-- Open-Meteo: weather, snow depth, elevation
+- Open-Meteo: weather, snow depth, elevation, and the marine API (sea level, used to tell if a stop is on the ocean)
+- NOAA CO-OPS (api.tidesandcurrents.noaa.gov): tide predictions from the nearest US station
 - Wikipedia and Wikidata: photos, descriptions, trip-idea candidates
 - Overpass: often overloaded, so it's only a backup (and for family spots)
 - OpenStreetMap tiles (tile.openstreetmap.org): the adventure map on You. Light use only, and keep the © OpenStreetMap credit

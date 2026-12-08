@@ -16,6 +16,7 @@ Tags: `[bug]` something broken · `[feature]` new section or ability · `[polish
 ## In review
 
 - [ ] Thunderstorm warnings for hikes and other outdoor stops
+- [ ] Tide times for coastal stops, with a low-tide nudge for tide pools
 ## Needs the owner
 
 - [ ] `[needs-owner]` Google "temporarily closed" status and in-app Google reviews need a Google Cloud account with billing (Places API). Declined for now.
