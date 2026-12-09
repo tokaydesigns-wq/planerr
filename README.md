@@ -27,6 +27,7 @@ A phone-first web app for planning day-trip adventures. Add it to your home scre
 - **Stargazing tonight**: plans that run past sunset, and the first day of a weekend trip, show the moon's phase, when it gets properly dark, the evening's cloud cover and a one-line verdict. It adds a city-glow tip near big cities and stargazing gear on a good night. The moon and darkness are worked out on the phone; clouds come with the weather forecast.
 - **Gas and restrooms**: on plans with about 50 miles or more of driving, the last gas station before your farthest stop (with a warning when it's 25+ miles out), and a rest area or public restroom near the middle of each long drive. When it warns, the reminder to fill up also shows on Home's Trip day card and in the morning briefing (with directions to the station). From OpenStreetMap.
 - **Tides**: plans with a beach or water stop on the ocean show that day's low and high tides, and whether the tide is coming in or going out while you're there. Tide pools and beach walks planned well away from low tide get a gentle heads-up with the low-tide time. From NOAA on US coasts; elsewhere, estimates from Open-Meteo's ocean model about a week ahead.
+- **Wildlife you might see**: plans with outdoor stops show up to 8 animals and flowers people have spotted nearby in that month in past years, each with a photo and how often it's been seen. With family mode on it turns into a kids' scavenger hunt: tick off each one you find, on the plan or on the trip-day screen. From iNaturalist.
 - **Badges**: the You screen shows milestones from your finished trips, like your first hike, 5 trips with the dog or a 100-mile drive. Earned ones show the date; locked ones say what to do next. Worked out from your trips, nothing extra is saved.
 - **Your adventure map**: the You screen shows a map with a pin for every finished trip and a coral line for the drive it took (weekend trips show both days), plus a dot for home. Tap a pin to open that trip. Map images come from OpenStreetMap.
 - **Weekend trips**: tick Make it a weekend in Trip ideas (or tell Pip "overnight" or "weekend away"). Each idea becomes two days: day 1 ends at a campground, motel or hotel nearby, and day 2 visits a second place before heading home. Saving keeps both days as linked plans, with the stay, a link to the other day, and overnight things added to packing. Planerr can't check if a place has room, so book ahead.
@@ -196,6 +197,7 @@ You can also browse them in **Table Editor → feedback**.
 - `js/map.js`: the adventure map on the You screen
 - `js/gas.js`: last gas and restroom stops on long drives
 - `js/tides.js`: tide times at coastal stops
+- `js/wildlife.js`: wildlife you might see, and the family scavenger hunt
 - `js/badges.js`: milestone badges on the You screen
 - `sw.js`, `manifest.webmanifest`, `icons/`: install and offline support
 - `supabase.sql`, `config.js`: community feed
