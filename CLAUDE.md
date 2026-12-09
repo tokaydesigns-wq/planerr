@@ -35,6 +35,7 @@ that runs at load time:
 | `js/trails.js` | Recommended trails for hikes (`API.trails`, `trailsCard`) |
 | `js/gas.js` | Last gas and restroom stops on long drives (`gasCard`, `adv.research.gas`) |
 | `js/tides.js` | Tide times at coastal stops and the low-tide nudge (`tideCard`, `tideAlerts`, `adv.research.tides`) |
+| `js/fires.js` | Active wildfires near a plan's stops or drive, for trips in the next 10 days (`firesCard`, `fireAlerts`, `adv.research.fires`, refreshed after 6 hours) |
 | `js/badges.js` | Badges on You, worked out from finished trips (`BADGE_DEFS`, `badgesCard`). Nothing stored |
 | `js/stars.js` | "Stargazing tonight" on evening and weekend-night plans: moon phase and rise/set, darkness, clouds (`skyReport`, `starsCard`). No network calls of its own |
 | `js/photos.js` | Trip photo albums per stop, stored in IndexedDB, plus the full-screen viewer |
@@ -57,6 +58,7 @@ that runs at load time:
 - OSRM (router.project-osrm.org): drive times and routes
 - Open-Meteo: weather, snow depth, elevation, and the marine API (sea level, used to tell if a stop is on the ocean)
 - NOAA CO-OPS (api.tidesandcurrents.noaa.gov): tide predictions from the nearest US station
+- NIFC WFIGS on ArcGIS (services3.arcgis.com, `WFIGS_Incident_Locations_Current`): active US wildfires, one box query per plan
 - Wikipedia and Wikidata: photos, descriptions, trip-idea candidates
 - Overpass: often overloaded, so it's only a backup (and for family spots)
 - OpenStreetMap tiles (tile.openstreetmap.org): the adventure map on You. Light use only, and keep the © OpenStreetMap credit

@@ -20,6 +20,7 @@ Tags: `[bug]` something broken · `[feature]` new section or ability · `[polish
 - [ ] Stargazing card for evening trips and weekend nights (moon, darkness, clouds)
 - [ ] Tide times for coastal stops, with a low-tide nudge for tide pools
 - [ ] Wind and gust warnings for exposed hikes and water stops
+- [ ] Wildfire warnings near a plan's stops or drive
 
 ## Needs the owner
 
