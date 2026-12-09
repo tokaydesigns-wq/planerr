@@ -19,6 +19,7 @@ Tags: `[bug]` something broken · `[feature]` new section or ability · `[polish
 - [ ] Split costs on group trips: who paid, settle up, share it
 - [ ] Stargazing card for evening trips and weekend nights (moon, darkness, clouds)
 - [ ] Tide times for coastal stops, with a low-tide nudge for tide pools
+- [ ] Wildfire warnings near a plan's stops or drive
 
 ## Needs the owner
 
