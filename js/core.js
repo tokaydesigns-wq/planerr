@@ -437,6 +437,7 @@ function gearList(adv) {
     add('Wipes and hand sanitizer', 'Kids’ snacks', 'Spare kid clothes');
     if (state.family.kids.some(k => k.age <= 3)) add('Diapers and changing pad', 'Stroller or carrier');
   }
+  add(...starGear(adv));  // stars.js: only on a good night for stargazing
   const kit = hikeKit(adv);
   if (kit) kit.kit.slice(1).forEach(k => add(k.item.replace(/:.*$/, '')));
   return [...new Set(items)];
