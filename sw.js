@@ -1,7 +1,7 @@
 // Offline support: the app's own files are cached so Planerr opens without signal.
 // Live data (weather, maps, photos) always goes to the network.
 const CACHE = 'planerr-v60';
-const SHELL = ['./', 'index.html', 'styles.css', 'config.js', 'js/core.js', 'js/services.js', 'js/closures.js', 'js/art.js', 'js/ui.js', 'js/ideas.js', 'js/weekend.js', 'js/chat.js', 'js/trails.js', 'js/photos.js', 'js/spend.js', 'js/share.js', 'js/welcome.js', 'js/wishlist.js', 'js/evening.js', 'js/leave.js', 'js/map.js', 'js/gas.js', 'js/badges.js', 'js/stars.js', 'js/golden.js', 'js/tides.js', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png'];
+const SHELL = ['./', 'index.html', 'styles.css', 'config.js', 'js/core.js', 'js/services.js', 'js/closures.js', 'js/art.js', 'js/ui.js', 'js/ideas.js', 'js/weekend.js', 'js/chat.js', 'js/trails.js', 'js/photos.js', 'js/spend.js', 'js/share.js', 'js/welcome.js', 'js/wishlist.js', 'js/evening.js', 'js/leave.js', 'js/map.js', 'js/gas.js', 'js/badges.js', 'js/stars.js', 'js/tides.js', 'js/fires.js', 'js/golden.js', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
