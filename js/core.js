@@ -351,6 +351,50 @@ function stormAlert(adv, x) {
   return { lv: 'warn', ic: '⛈️', t: `Thunderstorms ${word} around ${when} at <b>${esc(x.s.name)}</b>. ${where} when you hear thunder.` };
 }
 
+// ---------- wind ----------
+// Gust limits, in mph (km/h settings are converted). Gusts, not the steady wind, are what knock you off balance.
+//  - Water stops: 20+ makes kayaks and paddleboards hard to control and can push you offshore.
+//  - Exposed hikes (above the treeline or on peaks, ridges and summits): 30+ makes footing unsteady on narrow ground.
+//  - Anywhere outdoors: 45+ is hard to walk in and brings down branches; 55+ is worth moving the trip for.
+//  - Hike days with 20+ gusts get a windbreaker on the gear list: wind chill sets in fast at rest stops.
+const GUST = { water: 20, exposed: 30, bad: 45, move: 55, jacket: 20 };
+const gustLimit = k => imperial() ? GUST[k] : Math.round(GUST[k] * 1.609);
+const windUnit = () => imperial() ? 'mph' : 'km/h';
+// About where the trees stop on most US mountains. Above this a trail has no shelter from the wind.
+const TREELINE_M = 2700;
+const EXPOSED_NAME = /\b(peak|summit|ridge|mount|mt|mountain|pass|butte|bald|knob|dome|crest|overlook|vista|viewpoint)\b/i;
+// The stop's elevation in meters, from the roads-in check, or null when it hasn't run.
+const stopElev = (adv, s) => (s === mainStop(adv) ? adv.research?.access?.elev : adv.research?.accessStops?.[s.id]?.elev) ?? null;
+const windExposed = (adv, s) => (s.cat === 'hike' || s.cat === 'sight') && (stopElev(adv, s) >= TREELINE_M || EXPOSED_NAME.test(s.name));
+// The strongest gust while you're at each outdoor stop, and the first hour it gets that windy.
+function windStops(adv) {
+  const g = wxDay(adv)?.hourly?.wind_gusts_10m;
+  if (!g) return [];
+  const sch = schedule(adv);
+  return adv.stops.map((s, i) => {
+    if (!OUTDOOR.has(s.cat) || !s.place) return null;
+    const { arrive, depart } = sch.rows[i];
+    let best = null;
+    for (let m = Math.floor(arrive / 60) * 60; m <= Math.min(depart, 1439); m += 60) {
+      const v = g[Math.floor(m / 60)];
+      if (Number.isFinite(v) && (!best || v > best.gust)) best = { s, i, gust: Math.round(v), at: Math.max(m, arrive) };
+    }
+    return best;
+  }).filter(Boolean);
+}
+// The alert for one windy stop, or null when it's calm enough for what you're doing there.
+function windAlert(adv, x) {
+  const exposed = windExposed(adv, x.s), water = x.s.cat === 'water';
+  const lv = x.gust >= gustLimit('bad') ? 'bad' : (water && x.gust >= gustLimit('water')) || (exposed && x.gust >= gustLimit('exposed')) ? 'warn' : null;
+  if (!lv) return null;
+  const at = exposed ? 'on' : 'at', when = x.at > schedule(adv).rows[x.i].arrive ? ` after ${fmtTime(Math.floor(x.at / 60) * 60)}` : '';
+  const head = `Gusts to ${x.gust} ${windUnit()} ${at} <b>${esc(x.s.name)}</b>${when}.`;
+  if (x.gust >= gustLimit('move')) return { lv, ic: '🌬️', t: `${head} That's strong enough to knock people over and bring down branches. Think about another day.` };
+  if (water) return { lv, ic: '🌬️', t: `${head} ${lv === 'bad' ? 'Too windy for boats and paddling: stay off the water.' : x.gust >= gustLimit('exposed') ? 'Too rough for kayaks and paddleboards. Stay close to shore.' : 'Rough for kayaks and paddleboards.'}` };
+  if (exposed) return { lv, ic: '🌬️', t: `${head} Exposed ridges get ${lv === 'bad' ? 'dangerous' : 'hard going'}: consider turning back early.` };
+  return { lv, ic: '🌬️', t: `${head} Watch for falling branches and keep kids close.` };
+}
+
 const tempHot = () => imperial() ? 85 : 29;
 const tempCold = () => imperial() ? 45 : 7;
 
@@ -413,6 +457,8 @@ function hikeKit(adv) {
   if (air && air.aqi > 150) kit.push({ item: 'N95 masks', why: `Air quality up to ${air.aqi} that day. A well-fitted N95 filters smoke.` });
   const storm = stormStops(adv).find(x => x.s.cat === 'hike');
   if (storm) kit.push({ item: 'A turnaround time', why: `Storms ${storm.lv} from about ${fmtTime(Math.floor(storm.at / 60) * 60)}. Agree a time to turn back, even short of the top.` });
+  const wind = windStops(adv).filter(x => x.s.cat === 'hike').sort((a, b) => b.gust - a.gust)[0];
+  if (wind && wind.gust >= gustLimit('jacket')) kit.push({ item: 'Windbreaker', why: `Gusts to ${wind.gust} ${windUnit()} on the trail. A wind layer keeps you warm when you stop.` });
   if (hikeMin >= 180) kit.push({ item: 'Trekking poles', why: 'They save your knees on long descents.' });
   const m = new Date(adv.date + 'T12:00').getMonth();
   if (m >= 4 && m <= 8) kit.push({ item: 'Insect repellent', why: 'Bugs are out in summer.' });
@@ -492,6 +538,7 @@ function alertsFor(adv) {
   if (w) {
     const storms = stormStops(adv);
     storms.forEach(x => out.push(stormAlert(adv, x)));
+    windStops(adv).forEach(x => { const a = windAlert(adv, x); if (a) out.push(a); });
     adv.stops.forEach((s, i) => {
       const x = wxAt(adv, sch.rows[i].arrive);
       if (x && OUTDOOR.has(s.cat) && x.rain >= 50 && !storms.some(y => y.s === s)) out.push({ lv: 'warn', ic: '☔', t: `${x.rain}% chance of rain at <b>${esc(s.name)}</b>. Have an indoor backup.` });
@@ -507,6 +554,8 @@ function alertsFor(adv) {
   if (w && adv.status === 'planned' && rainWet(adv) && rainStops(adv).length) out.push({ lv: 'warn', ic: '☔', t: 'Wet forecast. See <a href="#rain" data-act="jump" data-to="rain">Rain plan B</a> for indoor swaps.' });
   out.push(...gasAlerts(adv));
   out.push(...tideAlerts(adv));
+  out.push(...fireAlerts(adv));
+  out.push(...goldenAlerts(adv));
   const b = budget(adv);
   if (adv.budget && b.left < 0) out.push({ lv: 'warn', ic: '💸', t: `Estimated spend is ${money(b.total)}, which is ${money(-b.left)} over your ${money(adv.budget)} budget.` });
   if (adv.dog) adv.stops.forEach(s => {

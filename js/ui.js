@@ -76,6 +76,7 @@ function afterRender(view, id) {
     && adv.research.rain?.key !== rainKey(adv) && !ui.rainBusy[id] && !ui.rainFailed[id]) loadRainSpots(adv);
   if ((view === 'a' || view === 'brief') && adv && adv.research?.at && !ui.busy[id] && gasDue(adv)) loadGas(adv);
   if (view === 'a' && adv && adv.research?.at && !ui.busy[id] && tidesDue(adv)) loadTides(adv);
+  if ((view === 'a' || view === 'brief') && adv && adv.research?.at && !ui.busy[id] && firesDue(adv)) loadFires(adv);
   if ((view === 'a' || view === 'live') && adv && !ui.busy[id] && wildDue(adv)) loadWild(adv);
   if (view === 'home') { const t = eveningTrip(); if (t && !t.research?.at && !ui.busy[t.id]) runResearch(t); }
   if (view === 'explore' && !ui.community && !ui.loadingCommunity) loadCommunity();
@@ -317,7 +318,7 @@ function weatherCard(adv) {
     const msg = ui.busy[adv.id] ? stepBadge(adv.id, 'weather', 'Checking the forecast…')
       : R.weather?.note === 'far' ? `Forecasts reach 16 days ahead. Check back from ${fmtDate(localISO(new Date(new Date(adv.date + 'T12:00').getTime() - 15 * 864e5)))}.`
       : R.weather?.note === 'past' ? 'This date has passed.' : R.errors?.weather ? 'Couldn’t reach the weather service.' : 'Add a destination to see the forecast.';
-    return `<section class="card" id="weather"><h2>Weather</h2><p class="muted">${msg}</p></section>`;
+    return `<section class="card" id="weather"><h2>Weather</h2><p class="muted">${msg}</p>${R.weather?.note === 'past' ? '' : goldenLine(adv)}</section>`;
   }
   const d = w.daily, [icon, label] = wmo(d.weather_code[0]);
   const hours = [];
@@ -326,6 +327,7 @@ function weatherCard(adv) {
     <div class="card-head"><h2>Weather</h2><span class="muted small">${esc(w.place)}</span></div>
     <div class="wx"><div class="wx-big">${icon}</div><div><div class="wx-temp">${Math.round(d.temperature_2m_max[0])}° <span>/ ${Math.round(d.temperature_2m_min[0])}°</span></div><div class="muted">${label} · ☔ ${d.precipitation_probability_max[0] ?? 0}% · 💨 ${Math.round(d.wind_speed_10m_max[0])} ${imperial() ? 'mph' : 'km/h'}</div></div></div>
     <div class="row wrap small"><span class="pill line">🌅 ${fmtTime(toMin(d.sunrise[0].slice(11, 16)))}</span><span class="pill line">🌇 ${fmtTime(sunsetMin(adv))}</span><span class="pill line">UV ${Math.round(d.uv_index_max[0] ?? 0)}</span>${airPill(adv)}</div>
+    ${goldenLine(adv)}
     <div class="hours">${hours.map(m => { const x = wxAt(adv, m); return x ? `<div><small>${fmtTime(m).replace(':00', '')}</small><span>${wmo(x.code)[0]}</span><b>${Math.round(x.temp)}°</b><small class="${x.rain >= 50 ? 'wet' : ''}">${x.rain}%</small></div>` : ''; }).join('')}</div>
   </section>`;
 }
@@ -550,12 +552,13 @@ function detail(id) {
     ${alerts.length ? `<div class="alerts">${alerts.map(a => `<div class="alert ${a.lv}"><span class="ic">${a.ic}</span><span>${a.t}</span></div>`).join('')}</div>` : (ui.busy[adv.id] ? '' : adv.research?.at ? `<div class="alert good"><span class="ic">✓</span><span>No problems found with this plan.</span></div>` : '')}
 
     <nav class="jump scroll-x" aria-label="Sections">
-      ${[['plan', 'Plan'], isHikeAdv(adv) && ['trails', 'Trails'], (adv.status !== 'planned' || adv.photoCount) && ['photos', 'Photos'], ['weather', 'Weather'], skyWanted(adv) && ['stars', 'Stars'], hasTides(adv) && ['tides', 'Tides'], needsWild(adv) && ['wildlife', 'Wildlife'], adv.status === 'planned' && rainWet(adv) && rainStops(adv).length && ['rain', 'Rain plan'], needsGas(adv) && ['gas', 'Gas'], ['food', 'Food'], adv.stops.some(s => ticketInfo(adv, s)) && ['tickets', 'Tickets'], (adv.research?.nearby || []).length && ['explore', 'Nearby'], adv.familyMode && state.family.kids.length && ['family', 'Family'], ['gear', 'Gear']].filter(Boolean).map(([k, l]) => `<a class="chip" href="#${k}" data-act="jump" data-to="${k}">${l}</a>`).join('')}
+      ${[['plan', 'Plan'], isHikeAdv(adv) && ['trails', 'Trails'], (adv.status !== 'planned' || adv.photoCount) && ['photos', 'Photos'], ['weather', 'Weather'], fireData(adv)?.list.length && ['fires', 'Fires'], skyWanted(adv) && ['stars', 'Stars'], hasTides(adv) && ['tides', 'Tides'], needsWild(adv) && ['wildlife', 'Wildlife'], adv.status === 'planned' && rainWet(adv) && rainStops(adv).length && ['rain', 'Rain plan'], needsGas(adv) && ['gas', 'Gas'], ['food', 'Food'], adv.stops.some(s => ticketInfo(adv, s)) && ['tickets', 'Tickets'], (adv.research?.nearby || []).length && ['explore', 'Nearby'], adv.familyMode && state.family.kids.length && ['family', 'Family'], ['gear', 'Gear']].filter(Boolean).map(([k, l]) => `<a class="chip" href="#${k}" data-act="jump" data-to="${k}">${l}</a>`).join('')}
     </nav>
     ${timelineCard(adv)}
     ${trailsCard(adv)}
     ${adv.status !== 'planned' || adv.photoCount ? photosCard(adv, adv.status === 'done' ? '' : 'Add photos as you go. File each one under the stop where you took it.') : ''}
     ${weatherCard(adv)}
+    ${firesCard(adv)}
     ${starsCard(adv)}
     ${tideCard(adv)}
     ${wildCard(adv)}

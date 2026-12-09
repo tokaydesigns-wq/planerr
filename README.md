@@ -24,9 +24,12 @@ A phone-first web app for planning day-trip adventures. Add it to your home scre
 - **Ready for tomorrow?**: the day before a trip, Home shows a short checklist: the forecast and what to wear, when to leave and set an alarm, how much is packed, tickets to sort out, anything to check, and a fuel reminder for long drives.
 - **Trip day!**: on the morning of a trip, Home counts down to your leave time. It suggests leaving later when the first stop opens later, or earlier to beat weekend trailhead crowds. If you're running late, it shows when you'd arrive now and which stops would be closed by then.
 - **Thunderstorm warnings**: when the hourly forecast shows thunder (or storm-building air with rain likely) while you're at an outdoor stop, the plan and briefing warn you. Hikes get a time to be off peaks and ridges, an earlier start time if that helps, and a turnaround time in the gear list.
+- **Wind warnings**: the plan and briefing warn when the hourly forecast shows strong gusts while you're at an outdoor stop. Water stops get a heads-up from about 20 mph (rough for kayaks and paddleboards), exposed hikes on peaks, ridges or above the treeline from 30 mph, and anywhere outdoors from 45 mph. Windy hike days add a windbreaker to the gear list.
 - **Stargazing tonight**: plans that run past sunset, and the first day of a weekend trip, show the moon's phase, when it gets properly dark, the evening's cloud cover and a one-line verdict. It adds a city-glow tip near big cities and stargazing gear on a good night. The moon and darkness are worked out on the phone; clouds come with the weather forecast.
 - **Gas and restrooms**: on plans with about 50 miles or more of driving, the last gas station before your farthest stop (with a warning when it's 25+ miles out), and a rest area or public restroom near the middle of each long drive. When it warns, the reminder to fill up also shows on Home's Trip day card and in the morning briefing (with directions to the station). From OpenStreetMap.
+- **Golden hour**: the weather card shows golden hour (the soft light for photos) after sunrise and before sunset, plus blue hour. Viewpoints, overlooks, falls, lakes and the like that your plan just misses golden light at get a tip on when to arrive. Worked out on the phone; no extra data.
 - **Tides**: plans with a beach or water stop on the ocean show that day's low and high tides, and whether the tide is coming in or going out while you're there. Tide pools and beach walks planned well away from low tide get a gentle heads-up with the low-tide time. From NOAA on US coasts; elsewhere, estimates from Open-Meteo's ocean model about a week ahead.
+- **Wildfires**: US plans in the next 10 days get a heads-up when an active wildfire is within about 20 miles of a stop or the drive, with its size, how contained it is and how far away. Red if it's within about 6 miles. From the US interagency wildfire data, checked again every 6 hours.
 - **Wildlife you might see**: plans with outdoor stops show up to 8 animals and flowers people have spotted nearby in that month in past years, each with a photo and how often it's been seen. With family mode on it turns into a kids' scavenger hunt: tick off each one you find, on the plan or on the trip-day screen. From iNaturalist.
 - **Badges**: the You screen shows milestones from your finished trips, like your first hike, 5 trips with the dog or a 100-mile drive. Earned ones show the date; locked ones say what to do next. Worked out from your trips, nothing extra is saved.
 - **Your adventure map**: the You screen shows a map with a pin for every finished trip and a coral line for the drive it took (weekend trips show both days), plus a dot for home. Tap a pin to open that trip. Map images come from OpenStreetMap.
@@ -197,6 +200,8 @@ You can also browse them in **Table Editor → feedback**.
 - `js/map.js`: the adventure map on the You screen
 - `js/gas.js`: last gas and restroom stops on long drives
 - `js/tides.js`: tide times at coastal stops
+- `js/fires.js`: wildfires near a plan
+- `js/golden.js`: golden hour times and the viewpoint arrival tip
 - `js/wildlife.js`: wildlife you might see, and the family scavenger hunt
 - `js/badges.js`: milestone badges on the You screen
 - `sw.js`, `manifest.webmanifest`, `icons/`: install and offline support
