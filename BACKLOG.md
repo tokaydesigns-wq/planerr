@@ -21,6 +21,7 @@ Tags: `[bug]` something broken · `[feature]` new section or ability · `[polish
 - [ ] Tide times for coastal stops, with a low-tide nudge for tide pools
 - [ ] Wind and gust warnings for exposed hikes and water stops
 - [ ] Wildfire warnings near a plan's stops or drive
+- [ ] Golden hour times in the weather card, and a nudge to reach viewpoints in golden light
 
 ## Needs the owner
 

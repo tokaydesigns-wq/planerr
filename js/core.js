@@ -553,6 +553,7 @@ function alertsFor(adv) {
   out.push(...gasAlerts(adv));
   out.push(...tideAlerts(adv));
   out.push(...fireAlerts(adv));
+  out.push(...goldenAlerts(adv));
   const b = budget(adv);
   if (adv.budget && b.left < 0) out.push({ lv: 'warn', ic: '💸', t: `Estimated spend is ${money(b.total)}, which is ${money(-b.left)} over your ${money(adv.budget)} budget.` });
   if (adv.dog) adv.stops.forEach(s => {

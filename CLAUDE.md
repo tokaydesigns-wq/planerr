@@ -38,6 +38,7 @@ that runs at load time:
 | `js/fires.js` | Active wildfires near a plan's stops or drive, for trips in the next 10 days (`firesCard`, `fireAlerts`, `adv.research.fires`, refreshed after 6 hours) |
 | `js/badges.js` | Badges on You, worked out from finished trips (`BADGE_DEFS`, `badgesCard`). Nothing stored |
 | `js/stars.js` | "Stargazing tonight" on evening and weekend-night plans: moon phase and rise/set, darkness, clouds (`skyReport`, `starsCard`). No network calls of its own |
+| `js/golden.js` | Golden and blue hour times (`goldenTimes`, `goldenLine` in the weather card) and the viewpoint arrival tip (`goldenAlerts`). Uses the sun math in stars.js |
 | `js/photos.js` | Trip photo albums per stop, stored in IndexedDB, plus the full-screen viewer |
 | `styles.css` | Everything visual. Colors are tokens on `:root` with dark-mode overrides |
 | `sw.js` | Offline cache |
