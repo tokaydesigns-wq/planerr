@@ -34,6 +34,7 @@ A phone-first web app for planning day-trip adventures. Add it to your home scre
 - **Bringing the dog**: a checkbox in Trip ideas and on any plan (Pip picks it up too when you mention a dog). Trip ideas skip national parks and monuments, which mostly keep dogs off trails, and indoor days. They put dog-friendly trails and restaurants with outdoor seating first. Plans flag stops the map says don't allow dogs and add dog things to packing.
 - **Morning briefing**: a welcome, the weather and what to wear, when to leave, today's route, warnings, a tickets check and a packing check.
 - **Live mode**: next stop, one-tap navigation, mark stops done, nearby food.
+- **What you spent**: on trip day and after, log what you pay for (amount, category, note, stop) and see it against the estimate. On group trips, pick who paid each time and **Settle up** shows everyone's even share and the fewest payments to square up ("Sam pays you $24.50"), to the cent. Name the group with Edit names; kids only get a share if you tick the box. Tap Share settle up to send it.
 - **Rate the day** from 1 to 5 stars, give each stop a 👍 or 👎, and leave tips. Food ratings feed your taste profile.
 - **Explore**: browse adventures other people shared, with their stops, tips and ratings, and copy one into your own plans.
 - **Family**: add kids' ages to get age-band picks, tips, kid-friendly spots near the destination, ticket age reminders and family packing.

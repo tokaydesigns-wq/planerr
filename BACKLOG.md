@@ -16,7 +16,9 @@ Tags: `[bug]` something broken · `[feature]` new section or ability · `[polish
 ## In review
 
 - [ ] Thunderstorm warnings for hikes and other outdoor stops
+- [ ] Split costs on group trips: who paid, settle up, share it
 - [ ] Stargazing card for evening trips and weekend nights (moon, darkness, clouds)
+
 ## Needs the owner
 
 - [ ] `[needs-owner]` Google "temporarily closed" status and in-app Google reviews need a Google Cloud account with billing (Places API). Declined for now.
