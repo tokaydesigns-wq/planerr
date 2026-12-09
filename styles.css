@@ -272,6 +272,9 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--c
 .stay-opt .main b { white-space: normal; overflow-wrap: anywhere; }
 .stay-opt:last-child { border-bottom: 0; }
 .li .acts { display: flex; gap: 6px; }
+/* Tides card: one block per coastal stop */
+.tide { display: grid; gap: 6px; padding: 10px 0; border-bottom: 1px solid var(--line); min-width: 0; }
+.tide:last-child { border-bottom: 0; }
 
 .check { display: flex; gap: 12px; align-items: center; padding: 9px 0; border-bottom: 1px solid var(--line); cursor: pointer; }
 .check:last-child { border-bottom: 0; }

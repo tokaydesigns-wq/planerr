@@ -75,6 +75,7 @@ function afterRender(view, id) {
   if (view === 'a' && adv && adv.status === 'planned' && adv.research?.at && !ui.busy[id] && rainWet(adv) && rainStops(adv).length
     && adv.research.rain?.key !== rainKey(adv) && !ui.rainBusy[id] && !ui.rainFailed[id]) loadRainSpots(adv);
   if ((view === 'a' || view === 'brief') && adv && adv.research?.at && !ui.busy[id] && gasDue(adv)) loadGas(adv);
+  if (view === 'a' && adv && adv.research?.at && !ui.busy[id] && tidesDue(adv)) loadTides(adv);
   if (view === 'home') { const t = eveningTrip(); if (t && !t.research?.at && !ui.busy[t.id]) runResearch(t); }
   if (view === 'explore' && !ui.community && !ui.loadingCommunity) loadCommunity();
   if (view === 'idea') setupIdeaDetail(id);
@@ -548,13 +549,14 @@ function detail(id) {
     ${alerts.length ? `<div class="alerts">${alerts.map(a => `<div class="alert ${a.lv}"><span class="ic">${a.ic}</span><span>${a.t}</span></div>`).join('')}</div>` : (ui.busy[adv.id] ? '' : adv.research?.at ? `<div class="alert good"><span class="ic">✓</span><span>No problems found with this plan.</span></div>` : '')}
 
     <nav class="jump scroll-x" aria-label="Sections">
-      ${[['plan', 'Plan'], isHikeAdv(adv) && ['trails', 'Trails'], (adv.status !== 'planned' || adv.photoCount) && ['photos', 'Photos'], ['weather', 'Weather'], skyWanted(adv) && ['stars', 'Stars'], adv.status === 'planned' && rainWet(adv) && rainStops(adv).length && ['rain', 'Rain plan'], needsGas(adv) && ['gas', 'Gas'], ['food', 'Food'], adv.stops.some(s => ticketInfo(adv, s)) && ['tickets', 'Tickets'], (adv.research?.nearby || []).length && ['explore', 'Nearby'], adv.familyMode && state.family.kids.length && ['family', 'Family'], ['gear', 'Gear']].filter(Boolean).map(([k, l]) => `<a class="chip" href="#${k}" data-act="jump" data-to="${k}">${l}</a>`).join('')}
+      ${[['plan', 'Plan'], isHikeAdv(adv) && ['trails', 'Trails'], (adv.status !== 'planned' || adv.photoCount) && ['photos', 'Photos'], ['weather', 'Weather'], skyWanted(adv) && ['stars', 'Stars'], hasTides(adv) && ['tides', 'Tides'], adv.status === 'planned' && rainWet(adv) && rainStops(adv).length && ['rain', 'Rain plan'], needsGas(adv) && ['gas', 'Gas'], ['food', 'Food'], adv.stops.some(s => ticketInfo(adv, s)) && ['tickets', 'Tickets'], (adv.research?.nearby || []).length && ['explore', 'Nearby'], adv.familyMode && state.family.kids.length && ['family', 'Family'], ['gear', 'Gear']].filter(Boolean).map(([k, l]) => `<a class="chip" href="#${k}" data-act="jump" data-to="${k}">${l}</a>`).join('')}
     </nav>
     ${timelineCard(adv)}
     ${trailsCard(adv)}
     ${adv.status !== 'planned' || adv.photoCount ? photosCard(adv, adv.status === 'done' ? '' : 'Add photos as you go. File each one under the stop where you took it.') : ''}
     ${weatherCard(adv)}
     ${starsCard(adv)}
+    ${tideCard(adv)}
     ${rainCard(adv)}
     ${gasCard(adv)}
     ${foodCard(adv)}
