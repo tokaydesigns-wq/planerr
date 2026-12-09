@@ -22,6 +22,7 @@ Tags: `[bug]` something broken · `[feature]` new section or ability · `[polish
 - [ ] Wind and gust warnings for exposed hikes and water stops
 - [ ] Wildfire warnings near a plan's stops or drive
 - [ ] Golden hour times in the weather card, and a nudge to reach viewpoints in golden light
+- [ ] Wildlife you might see at outdoor stops, with a kids' scavenger hunt in family mode
 
 ## Needs the owner
 

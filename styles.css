@@ -276,6 +276,20 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--c
 /* Tides card: one block per coastal stop */
 .tide { display: grid; gap: 6px; padding: 10px 0; border-bottom: 1px solid var(--line); min-width: 0; }
 .tide:last-child { border-bottom: 0; }
+/* Wildlife: two columns of small photo tiles; in family mode each is a tick box for the scavenger hunt. */
+.wild-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 10px 0; }
+.wild-grid.one { grid-template-columns: minmax(0, 1fr); }
+.wild-item { display: flex; gap: 8px; align-items: center; min-width: 0; padding: 6px; border-radius: 14px; background: var(--surface-2); color: inherit; text-decoration: none; }
+.wild-item .main { display: grid; min-width: 0; }
+.wild-item b { font-size: .88rem; line-height: 1.2; overflow-wrap: anywhere; }
+.wild-item small { color: var(--muted); font-size: .74rem; }
+.wild-pic { width: 48px; height: 48px; flex: 0 0 48px; border-radius: 10px; overflow: hidden; display: grid; place-items: center; font-size: 1.5rem; background: var(--surface); }
+.wild-pic img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.wild-item.hunt { cursor: pointer; }
+.wild-item.hunt input { width: 22px; height: 22px; accent-color: var(--coral); flex: 0 0 auto; margin: 0; }
+.wild-item.got { background: var(--good-soft); }
+.wild-item.got b { text-decoration: line-through; }
+.wild-credits { margin-top: 6px; overflow-wrap: anywhere; }
 
 .check { display: flex; gap: 12px; align-items: center; padding: 9px 0; border-bottom: 1px solid var(--line); cursor: pointer; }
 .check:last-child { border-bottom: 0; }

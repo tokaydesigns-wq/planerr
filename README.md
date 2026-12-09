@@ -30,6 +30,7 @@ A phone-first web app for planning day-trip adventures. Add it to your home scre
 - **Golden hour**: the weather card shows golden hour (the soft light for photos) after sunrise and before sunset, plus blue hour. Viewpoints, overlooks, falls, lakes and the like that your plan just misses golden light at get a tip on when to arrive. Worked out on the phone; no extra data.
 - **Tides**: plans with a beach or water stop on the ocean show that day's low and high tides, and whether the tide is coming in or going out while you're there. Tide pools and beach walks planned well away from low tide get a gentle heads-up with the low-tide time. From NOAA on US coasts; elsewhere, estimates from Open-Meteo's ocean model about a week ahead.
 - **Wildfires**: US plans in the next 10 days get a heads-up when an active wildfire is within about 20 miles of a stop or the drive, with its size, how contained it is and how far away. Red if it's within about 6 miles. From the US interagency wildfire data, checked again every 6 hours.
+- **Wildlife you might see**: plans with outdoor stops show up to 8 animals and flowers people have spotted nearby in that month in past years, each with a photo and how often it's been seen. With family mode on it turns into a kids' scavenger hunt: tick off each one you find, on the plan or on the trip-day screen. From iNaturalist.
 - **Badges**: the You screen shows milestones from your finished trips, like your first hike, 5 trips with the dog or a 100-mile drive. Earned ones show the date; locked ones say what to do next. Worked out from your trips, nothing extra is saved.
 - **Your adventure map**: the You screen shows a map with a pin for every finished trip and a coral line for the drive it took (weekend trips show both days), plus a dot for home. Tap a pin to open that trip. Map images come from OpenStreetMap.
 - **Weekend trips**: tick Make it a weekend in Trip ideas (or tell Pip "overnight" or "weekend away"). Each idea becomes two days: day 1 ends at a campground, motel or hotel nearby, and day 2 visits a second place before heading home. Saving keeps both days as linked plans, with the stay, a link to the other day, and overnight things added to packing. Planerr can't check if a place has room, so book ahead.
@@ -201,6 +202,7 @@ You can also browse them in **Table Editor → feedback**.
 - `js/tides.js`: tide times at coastal stops
 - `js/fires.js`: wildfires near a plan
 - `js/golden.js`: golden hour times and the viewpoint arrival tip
+- `js/wildlife.js`: wildlife you might see, and the family scavenger hunt
 - `js/badges.js`: milestone badges on the You screen
 - `sw.js`, `manifest.webmanifest`, `icons/`: install and offline support
 - `supabase.sql`, `config.js`: community feed

@@ -39,6 +39,7 @@ that runs at load time:
 | `js/badges.js` | Badges on You, worked out from finished trips (`BADGE_DEFS`, `badgesCard`). Nothing stored |
 | `js/stars.js` | "Stargazing tonight" on evening and weekend-night plans: moon phase and rise/set, darkness, clouds (`skyReport`, `starsCard`). No network calls of its own |
 | `js/golden.js` | Golden and blue hour times (`goldenTimes`, `goldenLine` in the weather card) and the viewpoint arrival tip (`goldenAlerts`). Uses the sun math in stars.js |
+| `js/wildlife.js` | "Wildlife you might see" near outdoor stops in the trip's month, and the family scavenger hunt (`wildCard`, `adv.research.wildlife`, ticks in `adv.hunt`) |
 | `js/photos.js` | Trip photo albums per stop, stored in IndexedDB, plus the full-screen viewer |
 | `styles.css` | Everything visual. Colors are tokens on `:root` with dark-mode overrides |
 | `sw.js` | Offline cache |
@@ -60,6 +61,7 @@ that runs at load time:
 - Open-Meteo: weather, snow depth, elevation, and the marine API (sea level, used to tell if a stop is on the ocean)
 - NOAA CO-OPS (api.tidesandcurrents.noaa.gov): tide predictions from the nearest US station
 - NIFC WFIGS on ArcGIS (services3.arcgis.com, `WFIGS_Incident_Locations_Current`): active US wildfires, one box query per plan
+- iNaturalist (api.inaturalist.org): species spotted near outdoor stops. Show only Creative Commons photos, with credits
 - Wikipedia and Wikidata: photos, descriptions, trip-idea candidates
 - Overpass: often overloaded, so it's only a backup (and for family spots)
 - OpenStreetMap tiles (tile.openstreetmap.org): the adventure map on You. Light use only, and keep the © OpenStreetMap credit
