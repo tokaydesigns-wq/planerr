@@ -316,7 +316,7 @@ function weatherCard(adv) {
     const msg = ui.busy[adv.id] ? stepBadge(adv.id, 'weather', 'Checking the forecast…')
       : R.weather?.note === 'far' ? `Forecasts reach 16 days ahead. Check back from ${fmtDate(localISO(new Date(new Date(adv.date + 'T12:00').getTime() - 15 * 864e5)))}.`
       : R.weather?.note === 'past' ? 'This date has passed.' : R.errors?.weather ? 'Couldn’t reach the weather service.' : 'Add a destination to see the forecast.';
-    return `<section class="card" id="weather"><h2>Weather</h2><p class="muted">${msg}</p></section>`;
+    return `<section class="card" id="weather"><h2>Weather</h2><p class="muted">${msg}</p>${R.weather?.note === 'past' ? '' : goldenLine(adv)}</section>`;
   }
   const d = w.daily, [icon, label] = wmo(d.weather_code[0]);
   const hours = [];
@@ -325,6 +325,7 @@ function weatherCard(adv) {
     <div class="card-head"><h2>Weather</h2><span class="muted small">${esc(w.place)}</span></div>
     <div class="wx"><div class="wx-big">${icon}</div><div><div class="wx-temp">${Math.round(d.temperature_2m_max[0])}° <span>/ ${Math.round(d.temperature_2m_min[0])}°</span></div><div class="muted">${label} · ☔ ${d.precipitation_probability_max[0] ?? 0}% · 💨 ${Math.round(d.wind_speed_10m_max[0])} ${imperial() ? 'mph' : 'km/h'}</div></div></div>
     <div class="row wrap small"><span class="pill line">🌅 ${fmtTime(toMin(d.sunrise[0].slice(11, 16)))}</span><span class="pill line">🌇 ${fmtTime(sunsetMin(adv))}</span><span class="pill line">UV ${Math.round(d.uv_index_max[0] ?? 0)}</span>${airPill(adv)}</div>
+    ${goldenLine(adv)}
     <div class="hours">${hours.map(m => { const x = wxAt(adv, m); return x ? `<div><small>${fmtTime(m).replace(':00', '')}</small><span>${wmo(x.code)[0]}</span><b>${Math.round(x.temp)}°</b><small class="${x.rain >= 50 ? 'wet' : ''}">${x.rain}%</small></div>` : ''; }).join('')}</div>
   </section>`;
 }

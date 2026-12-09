@@ -266,6 +266,7 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--c
 .sky-row small { display: block; color: var(--muted); }
 .sky-verdict { margin: 4px 0 2px; font-weight: 700; }
 .sky-verdict.good { color: var(--good); }
+.gold-line { margin: 8px 0 0; line-height: 1.5; }
 .li .main { min-width: 0; display: grid; gap: 2px; }
 .li .main b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 /* Stay options on a weekend idea: let long names wrap instead of cutting off. */
