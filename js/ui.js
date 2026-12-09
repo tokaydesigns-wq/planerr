@@ -85,7 +85,7 @@ function afterRender(view, id) {
 }
 
 async function runResearch(adv) {
-  ui.busy[adv.id] = true; ui.steps[adv.id] = {}; delete ui.rainFailed[adv.id];
+  ui.busy[adv.id] = true; ui.steps[adv.id] = {}; delete ui.rainFailed[adv.id]; delete wildFailed[adv.id];
   // Home shows tomorrow's forecast on the evening-before card, so it refreshes too.
   const rerender = () => { const r = parseRoute(); if (r.id === adv.id || (r.view === 'home' && eveningTrip() === adv)) render(); };
   rerender();
