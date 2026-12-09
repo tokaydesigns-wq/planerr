@@ -122,7 +122,7 @@ function newAdventure(over = {}) {
   return {
     id: uid(), title: '', type: 'hike', date: nextSaturday(), start: '08:00', end: '18:00',
     budget: 100, people: 2, origin: null, finish: null, trip: null, stops: [], familyMode: false, dog: false, notes: '',
-    status: 'planned', rating: 0, review: '', tips: '', packing: [], spent: [], research: {}, createdAt: Date.now(), ...over,
+    status: 'planned', rating: 0, review: '', tips: '', packing: [], spent: [], split: { names: [], kids: false }, research: {}, createdAt: Date.now(), ...over,
   };
 }
 function newStop(over = {}) { return { id: uid(), name: '', cat: 'sight', dur: 60, cost: 0, place: null, done: false, liked: null, tip: '', ...over }; }
@@ -164,6 +164,8 @@ function loadState() {
       if (s.seen.welcome === undefined) s.seen.welcome = true;
       // Trips saved before spend tracking have no spent list.
       s.adventures.forEach(a => { if (!Array.isArray(a.spent)) a.spent = []; });
+      // Trips saved before cost splitting have no group names.
+      s.adventures.forEach(a => { if (!a.split || !Array.isArray(a.split.names)) a.split = { names: [], kids: false }; });
       return s;
     }
   } catch (e) {}
@@ -435,6 +437,7 @@ function gearList(adv) {
     add('Wipes and hand sanitizer', 'Kids’ snacks', 'Spare kid clothes');
     if (state.family.kids.some(k => k.age <= 3)) add('Diapers and changing pad', 'Stroller or carrier');
   }
+  add(...starGear(adv));  // stars.js: only on a good night for stargazing
   const kit = hikeKit(adv);
   if (kit) kit.kit.slice(1).forEach(k => add(k.item.replace(/:.*$/, '')));
   return [...new Set(items)];
