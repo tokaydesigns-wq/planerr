@@ -37,6 +37,7 @@ that runs at load time:
 | `js/tides.js` | Tide times at coastal stops and the low-tide nudge (`tideCard`, `tideAlerts`, `adv.research.tides`) |
 | `js/fires.js` | Active wildfires near a plan's stops or drive, for trips in the next 10 days (`firesCard`, `fireAlerts`, `adv.research.fires`, refreshed after 6 hours) |
 | `js/badges.js` | Badges on You, worked out from finished trips (`BADGE_DEFS`, `badgesCard`). Nothing stored |
+| `js/year.js` | "Year in review" on You: a year's trips, driving, top day, most common kind and badges, with a text to share (`yearStats`, `yearCard`, `yearText`). Nothing stored. Uses `badgeList` |
 | `js/stars.js` | "Stargazing tonight" on evening and weekend-night plans: moon phase and rise/set, darkness, clouds (`skyReport`, `starsCard`). No network calls of its own |
 | `js/golden.js` | Golden and blue hour times (`goldenTimes`, `goldenLine` in the weather card) and the viewpoint arrival tip (`goldenAlerts`). Uses the sun math in stars.js |
 | `js/wildlife.js` | "Wildlife you might see" near outdoor stops in the trip's month, and the family scavenger hunt (`wildCard`, `adv.research.wildlife`, ticks in `adv.hunt`) |

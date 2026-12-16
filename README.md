@@ -33,6 +33,7 @@ A phone-first web app for planning day-trip adventures. Add it to your home scre
 - **Wildlife you might see**: plans with outdoor stops show up to 8 animals and flowers people have spotted nearby in that month in past years, each with a photo and how often it's been seen. With family mode on it turns into a kids' scavenger hunt: tick off each one you find, on the plan or on the trip-day screen. From iNaturalist.
 - **A better day?**: plans in the next two weeks compare your day's forecast with the other days. When one is clearly better for that kind of trip (less rain, storms, wind, heat or cold), the plan says so and one tap moves it, with an Undo. Days when a stop is known to be closed, or you already have another trip, are skipped. Not shown on weekend trips.
 - **Badges**: the You screen shows milestones from your finished trips, like your first hike, 5 trips with the dog or a 100-mile drive. Earned ones show the date; locked ones say what to do next. Worked out from your trips, nothing extra is saved.
+- **Year in review**: the You screen sums up your finished trips for the year: how many, how far you drove, your top-rated day, the kind of day you did most and the badges you earned. Look back at earlier years, and share it as a short message. The message has totals only, no names or places.
 - **Your adventure map**: the You screen shows a map with a pin for every finished trip and a coral line for the drive it took (weekend trips show both days), plus a dot for home. Tap a pin to open that trip. Map images come from OpenStreetMap.
 - **Weekend trips**: tick Make it a weekend in Trip ideas (or tell Pip "overnight" or "weekend away"). Each idea becomes two days: day 1 ends at a campground, motel or hotel nearby, and day 2 visits a second place before heading home. Saving keeps both days as linked plans, with the stay, a link to the other day, and overnight things added to packing. Planerr can't check if a place has room, so book ahead.
 - **Always bring**: on You, list the things you take on every trip (sunscreen, first-aid kit…). They're added to the packing list of every new plan, and older plans get a button to add them.
@@ -205,6 +206,7 @@ You can also browse them in **Table Editor → feedback**.
 - `js/golden.js`: golden hour times and the viewpoint arrival tip
 - `js/wildlife.js`: wildlife you might see, and the family scavenger hunt
 - `js/badges.js`: milestone badges on the You screen
+- `js/year.js`: year in review on the You screen
 - `sw.js`, `manifest.webmanifest`, `icons/`: install and offline support
 - `supabase.sql`, `config.js`: community feed
 - `v1/index.html`: the original desktop planner

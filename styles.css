@@ -222,6 +222,15 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--c
 .badge.got b { color: var(--ink); }
 .badge.got small { color: var(--badge-ink); font-weight: 600; }
 .badge.got .badge-e { filter: none; opacity: 1; }
+/* year in review */
+.yr-top { display: grid; grid-template-columns: 96px 1fr; gap: 14px; align-items: center; padding: 14px; border-radius: 16px; background: var(--badge-bg); border: 1.5px solid var(--badge-line); }
+.yr-top > div { display: grid; min-width: 0; }
+.yr-big { font-family: var(--display); font-size: 1.7rem; line-height: 1.15; }
+.yr-rows { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.yr-rows li { display: grid; grid-template-columns: 32px 1fr; gap: 10px; align-items: center; }
+.yr-rows li > div { display: grid; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
+.yr-rows small { color: var(--muted); line-height: 1.4; }
+.yr-e { font-size: 1.4rem; text-align: center; }
 
 /* alerts */
 .alerts { display: grid; gap: 8px; }
