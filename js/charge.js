@@ -104,8 +104,10 @@ async function findCharge(adv) {
     try {
       const rows = await chargeSearch(boxOver(pts, CHARGE_OFF_KM));
       list = read(rows);
-      // Cities have more chargers than one answer holds, in no useful order. Look again close to the middle of the stretch.
-      if (rows.length >= 40) list.push(...read(await chargeSearch(boxOver([pts[pts.length >> 1]], 6))));
+      // Cities have more chargers than one answer holds, in no useful order. Look again close to the
+      // farthest stop if it's on this stretch, otherwise close to the middle.
+      const here = farAt >= pts[0].km - 5 && farAt <= pts.at(-1).km + 5 ? far.stop.place : pts[pts.length >> 1];
+      if (rows.length >= 40) list.push(...read(await chargeSearch(boxOver([here], 6))));
     } catch (e) { if (!list.length) missed++; }
     if (!list.length) continue;
     // One per stretch: fast charging first, then open to anyone, then one with a name, then the closest to the road.
