@@ -81,7 +81,8 @@ function bestBlocked(adv, date) {
     if (closedInfo(tags, date)?.status === 'closed') return true;
     if (tags?.opening_hours && ['closed', 'outside'].includes(visitStatus(hoursOn(tags.opening_hours, date), row.arrive, row.depart))) return true;
     const elev = (s === main ? adv.research?.access : adv.research?.accessStops?.[s.id])?.elev;
-    return adv.type !== 'snow' && seasonRisk(elev, date)?.lv === 'high';
+    // A high road that's usually shut only counts against a day when the plan's own day doesn't have the same problem.
+    return adv.type !== 'snow' && seasonRisk(elev, date)?.lv === 'high' && seasonRisk(elev, adv.date)?.lv !== 'high';
   });
 }
 
