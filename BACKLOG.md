@@ -15,16 +15,6 @@ Tags: `[bug]` something broken · `[feature]` new section or ability · `[polish
 
 ## In review
 
-- [ ] Thunderstorm warnings for hikes and other outdoor stops
-- [ ] Split costs on group trips: who paid, settle up, share it
-- [ ] Stargazing card for evening trips and weekend nights (moon, darkness, clouds)
-- [ ] Tide times for coastal stops, with a low-tide nudge for tide pools
-- [ ] Wind and gust warnings for exposed hikes and water stops
-- [ ] Wildfire warnings near a plan's stops or drive
-- [ ] Golden hour times in the weather card, and a nudge to reach viewpoints in golden light
-- [ ] Wildlife you might see at outdoor stops, with a kids' scavenger hunt in family mode
-- [ ] Avalanche danger ratings on winter mountain trips
-
 ## Needs the owner
 
 - [ ] `[needs-owner]` Google "temporarily closed" status and in-app Google reviews need a Google Cloud account with billing (Places API). Declined for now.
@@ -39,6 +29,17 @@ Tags: `[bug]` something broken · `[feature]` new section or ability · `[polish
 
 ## Done
 
+- [x] Avalanche danger ratings on winter mountain trips (#54)
+- [x] A better day? Suggest moving a plan when another day's forecast is clearly better (#53)
+- [x] Year in review on the You screen, with a message to share (#52)
+- [x] Wildlife you might see at outdoor stops, with a kids' scavenger hunt in family mode (#51)
+- [x] Golden hour times in the weather card, and a nudge to reach viewpoints in golden light (#50)
+- [x] Wildfire warnings near a plan's stops or drive (#49)
+- [x] Wind and gust warnings for exposed hikes and water stops (#48)
+- [x] Tide times for coastal stops, with a low-tide nudge for tide pools (#47)
+- [x] Stargazing card for evening trips and weekend nights (moon, darkness, clouds) (#46)
+- [x] Split costs on group trips: who paid, settle up, share it (#45)
+- [x] Thunderstorm warnings for hikes and other outdoor stops (#44)
 - [x] Fill short days: trip ideas add a nearby park or garden (#43)
 - [x] Badges on the You screen (#42)
 - [x] Gas reminder on trip day (#41)
