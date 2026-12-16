@@ -222,6 +222,15 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--c
 .badge.got b { color: var(--ink); }
 .badge.got small { color: var(--badge-ink); font-weight: 600; }
 .badge.got .badge-e { filter: none; opacity: 1; }
+/* year in review */
+.yr-top { display: grid; grid-template-columns: 96px 1fr; gap: 14px; align-items: center; padding: 14px; border-radius: 16px; background: var(--badge-bg); border: 1.5px solid var(--badge-line); }
+.yr-top > div { display: grid; min-width: 0; }
+.yr-big { font-family: var(--display); font-size: 1.7rem; line-height: 1.15; }
+.yr-rows { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.yr-rows li { display: grid; grid-template-columns: 32px 1fr; gap: 10px; align-items: center; }
+.yr-rows li > div { display: grid; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
+.yr-rows small { color: var(--muted); line-height: 1.4; }
+.yr-e { font-size: 1.4rem; text-align: center; }
 
 /* alerts */
 .alerts { display: grid; gap: 8px; }
@@ -545,6 +554,7 @@ a.pill { text-decoration: none; }
   .card { break-inside: avoid; box-shadow: none; }
 }
 .cal-row { margin: -4px 0 14px; }
+.best-moved { grid-template-columns: 28px 1fr auto; align-items: center; }
 .backup-nudge { grid-template-columns: 28px 1fr auto; align-items: center; }
 .backup-nudge a { color: inherit; font-weight: 700; }
 .backup-nudge .btn { min-height: 32px; padding: 4px 10px; }
@@ -635,3 +645,13 @@ h1, h2, h3, .type-opt, .greet, .field > span { overflow-wrap: anywhere; }
   .adv-map-routes .r-halo { stroke: #0B1513; opacity: .7; }
   .adv-map-routes .r-home { fill: var(--sun); stroke: #0B1513; }
 }
+
+/* Avalanche danger: the standard scale colors. The number and name are always written too. */
+.av-zone { display: grid; gap: 6px; justify-items: start; }
+.av-zone + .av-zone { border-top: 1px solid var(--line); padding-top: 12px; }
+.av-lv { padding: 4px 12px; border-radius: 8px; font-weight: 800; border: 2px solid transparent; }
+.av-1 { background: #50B848; color: #10240E; }
+.av-2 { background: #FFF200; color: #2A2600; border-color: #B8A800; }
+.av-3 { background: #F7941E; color: #2B1600; }
+.av-4 { background: #C8141C; color: #fff; }
+.av-5 { background: #1A1718; color: #fff; border-color: #ED1C24; }

@@ -74,8 +74,8 @@ async function findGas(adv) {
     const at = farPos.at - back / scale;
     if (at < -10 / scale) break;
     searched = back;
-    let rows = [];
-    try { rows = await nominatim({ q: 'fuel', viewbox: boxAround(pointAt(line, cum, Math.max(0, at)), 10), bounded: 1, limit: 20, extratags: 1, addressdetails: 1 }); } catch (e) { continue; }
+    // No answer isn't the same as no station, so one failed search leaves the whole check for later.
+    const rows = await nominatim({ q: 'fuel', viewbox: boxAround(pointAt(line, cum, Math.max(0, at)), 10), bounded: 1, limit: 20, extratags: 1, addressdetails: 1 });
     const found = rows.filter(r => r.type === 'fuel').map(r => {
       const p = { lat: +r.lat, lon: +r.lon }, o = onLine(line, cum, p, 0, Math.max(1, farPos.i + 1)), t = r.extratags || {};
       return { name: r.name || t.brand || '', sub: placeSub(r.address), ...p, off: o.off, before: Math.max(0, (farPos.at - o.at) * scale), hours: t.opening_hours || null };
@@ -83,7 +83,9 @@ async function findGas(adv) {
       .sort((a, b) => a.before - b.before);
     if (found.length) { last = found[0]; break; }
   }
-  R.gas = { key: routeKey(adv), at: Date.now(), far: far.stop.name, last, searched, rest: await findRest(adv, line, cum, scale) };
+  let restMissed = false;
+  const rest = await findRest(adv, line, cum, scale, () => { restMissed = true; });
+  R.gas = { key: routeKey(adv), at: Date.now(), far: far.stop.name, last, searched, restMissed, rest };
 }
 
 // Restrooms: a rest area (or failing that a public toilet) near the middle of each long drive, at most two drives.
@@ -125,7 +127,14 @@ function redrawGas(id) {
   const r = parseRoute();
   if (((r.view === 'a' || r.view === 'brief') && r.id === id) || (r.view === 'home' && todayTrip()?.id === id)) render();
 }
-const gasDue = adv => electric() ? chargeDue(adv) : needsGas(adv) && adv.research.gas?.key !== routeKey(adv) && !gasBusy[adv.id] && !gasFailed[adv.id];
+// Due when the route is new, or when the restroom search got no answer and the plan has been researched again since.
+// Checks saved before v63 (no restMissed) may have counted a failed search as "no gas", so those that found none go again.
+function gasDue(adv) {
+  if (electric()) return chargeDue(adv);
+  if (!needsGas(adv) || gasBusy[adv.id] || gasFailed[adv.id]) return false;
+  const g = adv.research.gas;
+  return g?.key !== routeKey(adv) || (g.restMissed === undefined && !g.last) || (!!g.restMissed && adv.research.at > g.at);
+}
 
 // How far you'd drive with no gas: to the farthest stop and back from the last station.
 const gasWarn = g => !g.last || g.last.before >= GAS_FAR_KM;
@@ -183,7 +192,7 @@ function gasCard(adv) {
   return `<section class="card" id="gas">
     <div class="card-head">${head}${gasWarn(g) ? '<span class="pill warn">Fill up first</span>' : ''}</div>
     <div class="list">${rows.join('')}</div>
-    ${g.rest.length || !adv.research.route.legs.some(l => l.min >= LONG_LEG_MIN) ? '' : '<p class="small muted">No rest areas mapped near the middle of your long drives. Gas stations and cafés along the way are your best bet for restrooms.</p>'}
+    ${g.restMissed && !g.rest.length ? '<p class="small muted">Couldn’t look up restroom stops this time. Try Refresh research below.</p>' : g.rest.length || !adv.research.route.legs.some(l => l.min >= LONG_LEG_MIN) ? '' : '<p class="small muted">No rest areas mapped near the middle of your long drives. Gas stations and cafés along the way are your best bet for restrooms.</p>'}
     <p class="note">From OpenStreetMap, which misses some stations and rarely lists hours. Out in the mountains or desert, fill up when you can.</p>
   </section>`;
 }

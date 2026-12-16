@@ -555,6 +555,7 @@ function alertsFor(adv) {
   if (w && adv.status === 'planned' && rainWet(adv) && rainStops(adv).length) out.push({ lv: 'warn', ic: '☔', t: 'Wet forecast. See <a href="#rain" data-act="jump" data-to="rain">Rain plan B</a> for indoor swaps.' });
   out.push(...gasAlerts(adv));
   out.push(...tideAlerts(adv));
+  out.push(...avAlerts(adv));
   out.push(...fireAlerts(adv));
   out.push(...goldenAlerts(adv));
   const b = budget(adv);
