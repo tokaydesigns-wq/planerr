@@ -27,6 +27,7 @@ const haversine = (a, b) => {
   return 2 * R * Math.asin(Math.sqrt(h));
 };
 const imperial = () => state.profile.units === 'imperial';
+const electric = () => state.profile.electric === true;  // "I drive an electric car" on You (charge.js)
 const dist = km => {
   const v = imperial() ? km * 0.621 : km, unit = imperial() ? 'mi' : 'km';
   return `${v < 10 ? Math.round(v * 10) / 10 : Math.round(v)} ${unit}`;
@@ -148,14 +149,14 @@ function seedState() {
     review: 'Tide pools at low tide were the highlight. The boardwalk gets busy after 2 PM.',
     tips: 'Check the tide chart and go to Natural Bridges at low tide.',
   });
-  return { profile: { name: '', units: defaultUnits(), diet: [], taste: {}, likes: [], alwaysBring: [] }, family: { kids: [] }, adventures: [upcoming, past], wishlist: [], seen: { welcome: false } };
+  return { profile: { name: '', units: defaultUnits(), diet: [], taste: {}, likes: [], alwaysBring: [], electric: false, evCost: 10 }, family: { kids: [] }, adventures: [upcoming, past], wishlist: [], seen: { welcome: false } };
 }
 
 function loadState() {
   try {
     const s = JSON.parse(localStorage.getItem(STORE));
     if (s && Array.isArray(s.adventures)) {
-      s.profile = { name: '', units: defaultUnits(), diet: [], taste: {}, likes: [], alwaysBring: [], ...s.profile };
+      s.profile = { name: '', units: defaultUnits(), diet: [], taste: {}, likes: [], alwaysBring: [], electric: false, evCost: 10, ...s.profile };
       if (!Array.isArray(s.profile.alwaysBring)) s.profile.alwaysBring = [];
       s.family = s.family || { kids: [] };
       s.seen = s.seen || {};
@@ -505,7 +506,7 @@ function budget(adv) {
   const sch = schedule(adv);
   const people = adv.people + (adv.familyMode ? state.family.kids.length : 0);
   const stopsCost = adv.stops.reduce((a, s) => a + num(s.cost), 0);
-  const fuel = sch.km ? (sch.km * 0.621 / 27) * 3.6 : 0;
+  const fuel = !sch.km ? 0 : electric() ? chargeCost(sch.km) : (sch.km * 0.621 / 27) * 3.6;
   const start = toMin(adv.start), end = sch.home;
   const meals = [[12 * 60, 'lunch', 18], [18 * 60, 'dinner', 28]].filter(([t]) => start <= t && end >= t + 30);
   const foodPlanned = adv.stops.some(s => s.cat === 'food');

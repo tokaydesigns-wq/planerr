@@ -3,6 +3,7 @@
 // For a longer trip: the last gas station before the farthest stop, so you can fill up before an empty stretch,
 // and a rest area or public restroom near the middle of each long drive. Both come from OpenStreetMap through
 // Nominatim. They're looked up once per route the first time the plan is opened, and kept in adv.research.gas.
+// In electric car mode the functions the screens call hand over to charge.js, which shows chargers instead.
 
 const GAS_MIN_KM = 80;     // Trips with less driving than this (about 50 mi) skip the check.
 const GAS_FAR_KM = 40;     // Last gas this far before the farthest stop (about 25 mi each way) gets a warning.
@@ -73,8 +74,8 @@ async function findGas(adv) {
     const at = farPos.at - back / scale;
     if (at < -10 / scale) break;
     searched = back;
-    let rows = [];
-    try { rows = await nominatim({ q: 'fuel', viewbox: boxAround(pointAt(line, cum, Math.max(0, at)), 10), bounded: 1, limit: 20, extratags: 1, addressdetails: 1 }); } catch (e) { continue; }
+    // No answer isn't the same as no station, so one failed search leaves the whole check for later.
+    const rows = await nominatim({ q: 'fuel', viewbox: boxAround(pointAt(line, cum, Math.max(0, at)), 10), bounded: 1, limit: 20, extratags: 1, addressdetails: 1 });
     const found = rows.filter(r => r.type === 'fuel').map(r => {
       const p = { lat: +r.lat, lon: +r.lon }, o = onLine(line, cum, p, 0, Math.max(1, farPos.i + 1)), t = r.extratags || {};
       return { name: r.name || t.brand || '', sub: placeSub(r.address), ...p, off: o.off, before: Math.max(0, (farPos.at - o.at) * scale), hours: t.opening_hours || null };
@@ -82,8 +83,15 @@ async function findGas(adv) {
       .sort((a, b) => a.before - b.before);
     if (found.length) { last = found[0]; break; }
   }
-  // Restrooms: a rest area (or failing that a public toilet) near the middle of each long drive, at most two drives.
-  const rest = [];
+  let restMissed = false;
+  const rest = await findRest(adv, line, cum, scale, () => { restMissed = true; });
+  R.gas = { key: routeKey(adv), at: Date.now(), far: far.stop.name, last, searched, restMissed, rest };
+}
+
+// Restrooms: a rest area (or failing that a public toilet) near the middle of each long drive, at most two drives.
+// `onFail` is called for each lookup that got no answer, so a caller can tell "none mapped" from "couldn't check".
+async function findRest(adv, line, cum, scale, onFail = () => {}) {
+  const route = adv.research.route, rest = [];
   let legStart = 0;
   for (const [i, leg] of route.legs.entries()) {
     const start = legStart; legStart += leg.km;
@@ -92,7 +100,7 @@ async function findGas(adv) {
     const to = i === route.legs.length - 1 ? (adv.finish ? `to ${adv.finish.label}` : 'home') : `to ${located(adv)[i]?.name || 'your stop'}`;
     for (const q of ['rest area', 'toilets']) {
       let rows = [];
-      try { rows = await nominatim({ q, viewbox: boxAround(mid, 12), bounded: 1, limit: 20, extratags: 1, addressdetails: 1 }); } catch (e) { continue; }
+      try { rows = await nominatim({ q, viewbox: boxAround(mid, 12), bounded: 1, limit: 20, extratags: 1, addressdetails: 1 }); } catch (e) { onFail(); continue; }
       const pick = rows.filter(r => /^(rest_area|toilets|services)$/.test(r.type) && !/private|customers|no/.test(r.extratags?.access || ''))
         .map(r => { const p = { lat: +r.lat, lon: +r.lon }; return { name: r.name, kind: r.type === 'toilets' ? 'toilets' : 'rest', sub: placeSub(r.address), ...p, off: onLine(line, cum, p).off, fromMid: haversine(p, mid) }; })
         .filter(r => r.off <= GAS_OFF_KM).sort((a, b) => a.fromMid - b.fromMid)[0];
@@ -102,30 +110,44 @@ async function findGas(adv) {
       if (pick) { rest.push({ ...pick, to, leg: i }); break; }
     }
   }
-  R.gas = { key: routeKey(adv), at: Date.now(), far: far.stop.name, last, searched, rest };
+  return rest;
 }
 
 // Look it up the first time a long plan is opened (and again if its stops change).
 async function loadGas(adv) {
+  if (electric()) return loadCharge(adv);
   const id = adv.id;
   gasBusy[id] = true; delete gasFailed[id];
   try { await findGas(adv); save(); } catch (e) { gasFailed[id] = true; }
   gasBusy[id] = false;
-  // Redraw whichever screen shows it: the plan, the briefing, or Home's Trip day card.
+  redrawGas(id);
+}
+// Redraw whichever screen shows it: the plan, the briefing, or Home's Trip day card.
+function redrawGas(id) {
   const r = parseRoute();
   if (((r.view === 'a' || r.view === 'brief') && r.id === id) || (r.view === 'home' && todayTrip()?.id === id)) render();
 }
-const gasDue = adv => needsGas(adv) && adv.research.gas?.key !== routeKey(adv) && !gasBusy[adv.id] && !gasFailed[adv.id];
+// The saved check, when it's for this route. Checks from before v63 (no restMissed) may have counted a failed search
+// as "no gas", so those that found none don't count and get looked up again.
+const gasSaved = adv => { const g = adv.research?.gas; return g?.key === routeKey(adv) && (g.last || g.restMissed !== undefined) ? g : null; };
+// Due when there's no saved check, or when its restroom search got no answer and the plan has been researched again since.
+function gasDue(adv) {
+  if (electric()) return chargeDue(adv);
+  if (!needsGas(adv) || gasBusy[adv.id] || gasFailed[adv.id]) return false;
+  const g = gasSaved(adv);
+  return !g || (!!g.restMissed && adv.research.at > g.at);
+}
 
 // How far you'd drive with no gas: to the farthest stop and back from the last station.
 const gasWarn = g => !g.last || g.last.before >= GAS_FAR_KM;
 
 // The plan's gas check, when it's up to date and says to fill up first. Otherwise null.
-const gasWarning = adv => { const g = adv.research?.gas; return needsGas(adv) && g?.key === routeKey(adv) && gasWarn(g) ? g : null; };
+const gasWarning = adv => { const g = gasSaved(adv); return needsGas(adv) && g && gasWarn(g) ? g : null; };
 
 // A heads-up for the plan's alert list when the last gas is a long way before the farthest stop.
 // Marked `gas` so the briefing can swap in gasNudge, which has a Directions link instead of a jump to the card.
 function gasAlerts(adv) {
+  if (electric()) return chargeAlerts(adv);
   const g = gasWarning(adv);
   if (!g) return [];
   const link = '<a href="#gas" data-act="jump" data-to="gas">Gas and restrooms</a>';
@@ -135,8 +157,9 @@ function gasAlerts(adv) {
 }
 
 // The fill-up reminder for the day itself, on Home's Trip day card and in the briefing: text, and the station if
-// there is one (for a Directions link). Null when there's nothing to warn about.
+// there is one (for a Directions link). `ic` is its icon when it isn't the gas pump. Null when there's nothing to warn about.
 function gasNudge(adv) {
+  if (electric()) return chargeNudge(adv);
   const g = gasWarning(adv), L = g?.last;
   if (!g) return null;
   if (!L) return { t: `No gas mapped near <b>${esc(g.far)}</b>, so fill up before you go.` };
@@ -144,28 +167,34 @@ function gasNudge(adv) {
   return { t: `Fill up before you leave: the last gas is ${L.name ? `<b>${esc(L.name)}</b>` : 'a station'}${where}, about ${dist(L.before)} before ${esc(g.far)}.`, p: L };
 }
 
+// One list row with an icon, and a Directions link when there's a place to go to.
+function stopRow(ic, title, text, p) {
+  const dirs = p ? `<span class="row wrap" style="gap:4px"><a class="pill line" href="${mapsDir(p)}" target="_blank" rel="noopener">Directions ↗</a></span>` : '';
+  return `<div class="li" style="grid-template-columns:44px 1fr"><div class="ic" aria-hidden="true">${ic}</div>
+    <div class="main"><b>${title}</b><span class="small muted">${text}</span>${dirs}</div></div>`;
+}
+const restRow = r => stopRow('🚻', esc(r.name || (r.kind === 'toilets' ? 'Public restroom' : 'Rest area')),
+  `${r.sub ? `${r.sub.startsWith('on ') ? 'On ' + esc(r.sub.slice(3)) : 'In ' + esc(r.sub)}. ` : ''}${r.both ? 'About halfway, on the way there and back.' : `About halfway on the drive ${esc(r.to)}.`}`, r);
+
 function gasCard(adv) {
+  if (electric()) return chargeCard(adv);
   if (!needsGas(adv)) return '';
-  const g = adv.research.gas, head = '<h2>⛽ Gas and restrooms</h2>';
-  if (!g || g.key !== routeKey(adv)) return `<section class="card" id="gas">${head}<p class="muted">${gasFailed[adv.id] ? 'Couldn’t look up gas stations right now. Try Refresh research below.' : 'Finding the last gas and restroom stops…'}</p></section>`;
-  const dirs = p => `<a class="pill line" href="${mapsDir(p)}" target="_blank" rel="noopener">Directions ↗</a>`;
-  const row = (ic, title, text, p) => `<div class="li" style="grid-template-columns:44px 1fr"><div class="ic" aria-hidden="true">${ic}</div>
-    <div class="main"><b>${title}</b><span class="small muted">${text}</span>${p ? `<span class="row wrap" style="gap:4px">${dirs(p)}</span>` : ''}</div></div>`;
+  const g = gasSaved(adv), head = '<h2>⛽ Gas and restrooms</h2>';
+  if (!g) return `<section class="card" id="gas">${head}<p class="muted">${gasFailed[adv.id] ? 'Couldn’t look up gas stations right now. Try Refresh research below.' : 'Finding the last gas and restroom stops…'}</p></section>`;
   const L = g.last, rows = [];
   if (L) {
     const name = L.name ? esc(L.name) : 'Gas station', h = L.hours ? hoursOn(L.hours, adv.date) : null;
     const where = L.sub ? `${L.sub.startsWith('on ') ? 'On ' + esc(L.sub.slice(3)) : 'In ' + esc(L.sub)}. ` : '';
     const how = L.before < 3 ? `Right by ${esc(g.far)}.` : `About ${dist(L.before)} before ${esc(g.far)}, so roughly ${dist(L.before * 2)} there and back with no gas.`;
-    rows.push(row('⛽', `Last gas: ${name}`, `${where}${how}${h?.status === 'open' ? ` ${/^open/i.test(h.text) ? '' : 'Open '}${esc(h.text)}.` : ''}`, L));
+    rows.push(stopRow('⛽', `Last gas: ${name}`, `${where}${how}${h?.status === 'open' ? ` ${/^open/i.test(h.text) ? '' : 'Open '}${esc(h.text)}.` : ''}`, L));
   } else {
-    rows.push(row('⛽', 'Fill up before you leave', `No gas stations are mapped on the last ${dist(g.searched)}+ of road before ${esc(g.far)}.`));
+    rows.push(stopRow('⛽', 'Fill up before you leave', `No gas stations are mapped on the last ${dist(g.searched)}+ of road before ${esc(g.far)}.`));
   }
-  g.rest.forEach(r => rows.push(row('🚻', esc(r.name || (r.kind === 'toilets' ? 'Public restroom' : 'Rest area')),
-    `${r.sub ? `${r.sub.startsWith('on ') ? 'On ' + esc(r.sub.slice(3)) : 'In ' + esc(r.sub)}. ` : ''}${r.both ? 'About halfway, on the way there and back.' : `About halfway on the drive ${esc(r.to)}.`}`, r)));
+  g.rest.forEach(r => rows.push(restRow(r)));
   return `<section class="card" id="gas">
     <div class="card-head">${head}${gasWarn(g) ? '<span class="pill warn">Fill up first</span>' : ''}</div>
     <div class="list">${rows.join('')}</div>
-    ${g.rest.length || !adv.research.route.legs.some(l => l.min >= LONG_LEG_MIN) ? '' : '<p class="small muted">No rest areas mapped near the middle of your long drives. Gas stations and cafés along the way are your best bet for restrooms.</p>'}
+    ${g.restMissed && !g.rest.length ? '<p class="small muted">Couldn’t look up restroom stops this time. Try Refresh research below.</p>' : g.rest.length || !adv.research.route.legs.some(l => l.min >= LONG_LEG_MIN) ? '' : '<p class="small muted">No rest areas mapped near the middle of your long drives. Gas stations and cafés along the way are your best bet for restrooms.</p>'}
     <p class="note">From OpenStreetMap, which misses some stations and rarely lists hours. Out in the mountains or desert, fill up when you can.</p>
   </section>`;
 }

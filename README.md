@@ -27,6 +27,7 @@ A phone-first web app for planning day-trip adventures. Add it to your home scre
 - **Wind warnings**: the plan and briefing warn when the hourly forecast shows strong gusts while you're at an outdoor stop. Water stops get a heads-up from about 20 mph (rough for kayaks and paddleboards), exposed hikes on peaks, ridges or above the treeline from 30 mph, and anywhere outdoors from 45 mph. Windy hike days add a windbreaker to the gear list.
 - **Stargazing tonight**: plans that run past sunset, and the first day of a weekend trip, show the moon's phase, when it gets properly dark, the evening's cloud cover and a one-line verdict. It adds a city-glow tip near big cities and stargazing gear on a good night. The moon and darkness are worked out on the phone; clouds come with the weather forecast.
 - **Gas and restrooms**: on plans with about 50 miles or more of driving, the last gas station before your farthest stop (with a warning when it's 25+ miles out), and a rest area or public restroom near the middle of each long drive. When it warns, the reminder to fill up also shows on Home's Trip day card and in the morning briefing (with directions to the station). From OpenStreetMap.
+- **Electric car mode**: turn on "I drive an electric car" on You, and long drives show charging stations along the way instead of gas: the network, how far off the route, and fast charging and plug types when the map has them, plus the same restroom stops. Trip costs use a charging cost per 100 miles that you can change, and gas reminders become charging ones. It can't tell if a charger is working or free, or how far your car can go. From OpenStreetMap.
 - **Golden hour**: the weather card shows golden hour (the soft light for photos) after sunrise and before sunset, plus blue hour. Viewpoints, overlooks, falls, lakes and the like that your plan just misses golden light at get a tip on when to arrive. Worked out on the phone; no extra data.
 - **Tides**: plans with a beach or water stop on the ocean show that day's low and high tides, and whether the tide is coming in or going out while you're there. Tide pools and beach walks planned well away from low tide get a gentle heads-up with the low-tide time. From NOAA on US coasts; elsewhere, estimates from Open-Meteo's ocean model about a week ahead.
 - **Wildfires**: US plans in the next 10 days get a heads-up when an active wildfire is within about 20 miles of a stop or the drive, with its size, how contained it is and how far away. Red if it's within about 6 miles. From the US interagency wildfire data, checked again every 6 hours.
@@ -202,6 +203,7 @@ You can also browse them in **Table Editor → feedback**.
 - `js/leave.js`: the Trip day! leave-time card on Home
 - `js/map.js`: the adventure map on the You screen
 - `js/gas.js`: last gas and restroom stops on long drives
+- `js/charge.js`: electric car mode, with chargers on long drives and charging costs
 - `js/tides.js`: tide times at coastal stops
 - `js/fires.js`: wildfires near a plan
 - `js/avalanche.js`: avalanche danger at mountain stops

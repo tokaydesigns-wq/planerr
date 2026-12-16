@@ -27,7 +27,8 @@ function eveningCard() {
     tickets.length ? ['🎟️', `Buy or save tickets tonight for <b>${tickets.map(s => esc(s.name)).join(', ')}</b>.`] : null,
     // Alert links jump within the plan page, so on Home they become plain bold text (See plan goes there).
     warn.length ? ['⚠️', `${warn.length === 1 ? 'One thing' : `${warn.length} things`} to check: ${warn[0].t.replace(/<a [^>]*>(.*?)<\/a>/g, '<b>$1</b>')}`] : null,
-    sch.driveMin >= 120 ? ['⛽', `About ${fmtDur(sch.driveMin)} of driving. Fill up tonight to save time in the morning.`] : null,
+    sch.driveMin >= 120 ? (electric() ? ['⚡', `About ${fmtDur(sch.driveMin)} of driving. Charge the car tonight if you can.`]
+      : ['⛽', `About ${fmtDur(sch.driveMin)} of driving. Fill up tonight to save time in the morning.`]) : null,
     ['🔋', 'Charge your phone. Your plan works offline, so it’s there even without signal.'],
   ].filter(Boolean);
   return `<section class="card evening">

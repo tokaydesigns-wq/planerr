@@ -62,7 +62,7 @@ function leaveCard() {
     if (adv.end && sch.home > toMin(adv.end)) rows.push(['✂️', `That’s past your ${fmtTime(toMin(adv.end))} goal. Shorten or skip a stop with Edit stops.`]);
   }
   const gas = gasNudge(adv);
-  if (gas) rows.push(['⛽', gas.t]);
+  if (gas) rows.push([gas.ic || '⛽', gas.t]);
   return `<section class="card evening" id="leave-card">
     <div><h2>🚐 Trip day!</h2><p class="small muted evening-trip">${esc(adv.title)}</p></div>
     <div class="list">${rows.map(([ic, t]) => `<div class="li" style="grid-template-columns:44px 1fr"><div class="ic" aria-hidden="true">${ic}</div><span>${t}</span></div>`).join('')}</div>

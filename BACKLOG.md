@@ -29,6 +29,7 @@ Tags: `[bug]` something broken · `[feature]` new section or ability · `[polish
 
 ## Done
 
+- [x] Electric car mode: chargers on long drives instead of gas, and charging costs (#55)
 - [x] Avalanche danger ratings on winter mountain trips (#54)
 - [x] A better day? Suggest moving a plan when another day's forecast is clearly better (#53)
 - [x] Year in review on the You screen, with a message to share (#52)
