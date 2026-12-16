@@ -127,20 +127,22 @@ function redrawGas(id) {
   const r = parseRoute();
   if (((r.view === 'a' || r.view === 'brief') && r.id === id) || (r.view === 'home' && todayTrip()?.id === id)) render();
 }
-// Due when the route is new, or when the restroom search got no answer and the plan has been researched again since.
-// Checks saved before v63 (no restMissed) may have counted a failed search as "no gas", so those that found none go again.
+// The saved check, when it's for this route. Checks from before v63 (no restMissed) may have counted a failed search
+// as "no gas", so those that found none don't count and get looked up again.
+const gasSaved = adv => { const g = adv.research?.gas; return g?.key === routeKey(adv) && (g.last || g.restMissed !== undefined) ? g : null; };
+// Due when there's no saved check, or when its restroom search got no answer and the plan has been researched again since.
 function gasDue(adv) {
   if (electric()) return chargeDue(adv);
   if (!needsGas(adv) || gasBusy[adv.id] || gasFailed[adv.id]) return false;
-  const g = adv.research.gas;
-  return g?.key !== routeKey(adv) || (g.restMissed === undefined && !g.last) || (!!g.restMissed && adv.research.at > g.at);
+  const g = gasSaved(adv);
+  return !g || (!!g.restMissed && adv.research.at > g.at);
 }
 
 // How far you'd drive with no gas: to the farthest stop and back from the last station.
 const gasWarn = g => !g.last || g.last.before >= GAS_FAR_KM;
 
 // The plan's gas check, when it's up to date and says to fill up first. Otherwise null.
-const gasWarning = adv => { const g = adv.research?.gas; return needsGas(adv) && g?.key === routeKey(adv) && gasWarn(g) ? g : null; };
+const gasWarning = adv => { const g = gasSaved(adv); return needsGas(adv) && g && gasWarn(g) ? g : null; };
 
 // A heads-up for the plan's alert list when the last gas is a long way before the farthest stop.
 // Marked `gas` so the briefing can swap in gasNudge, which has a Directions link instead of a jump to the card.
@@ -177,8 +179,8 @@ const restRow = r => stopRow('🚻', esc(r.name || (r.kind === 'toilets' ? 'Publ
 function gasCard(adv) {
   if (electric()) return chargeCard(adv);
   if (!needsGas(adv)) return '';
-  const g = adv.research.gas, head = '<h2>⛽ Gas and restrooms</h2>';
-  if (!g || g.key !== routeKey(adv)) return `<section class="card" id="gas">${head}<p class="muted">${gasFailed[adv.id] ? 'Couldn’t look up gas stations right now. Try Refresh research below.' : 'Finding the last gas and restroom stops…'}</p></section>`;
+  const g = gasSaved(adv), head = '<h2>⛽ Gas and restrooms</h2>';
+  if (!g) return `<section class="card" id="gas">${head}<p class="muted">${gasFailed[adv.id] ? 'Couldn’t look up gas stations right now. Try Refresh research below.' : 'Finding the last gas and restroom stops…'}</p></section>`;
   const L = g.last, rows = [];
   if (L) {
     const name = L.name ? esc(L.name) : 'Gas station', h = L.hours ? hoursOn(L.hours, adv.date) : null;

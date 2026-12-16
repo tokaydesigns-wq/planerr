@@ -15,15 +15,6 @@ Tags: `[bug]` something broken · `[feature]` new section or ability · `[polish
 
 ## In review
 
-- [ ] Thunderstorm warnings for hikes and other outdoor stops
-- [ ] Split costs on group trips: who paid, settle up, share it
-- [ ] Stargazing card for evening trips and weekend nights (moon, darkness, clouds)
-- [ ] Tide times for coastal stops, with a low-tide nudge for tide pools
-- [ ] Wind and gust warnings for exposed hikes and water stops
-- [ ] Wildfire warnings near a plan's stops or drive
-- [ ] Golden hour times in the weather card, and a nudge to reach viewpoints in golden light
-- [ ] Wildlife you might see at outdoor stops, with a kids' scavenger hunt in family mode
-
 ## Needs the owner
 
 - [ ] `[needs-owner]` Google "temporarily closed" status and in-app Google reviews need a Google Cloud account with billing (Places API). Declined for now.
