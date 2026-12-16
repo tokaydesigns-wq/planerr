@@ -645,3 +645,13 @@ h1, h2, h3, .type-opt, .greet, .field > span { overflow-wrap: anywhere; }
   .adv-map-routes .r-halo { stroke: #0B1513; opacity: .7; }
   .adv-map-routes .r-home { fill: var(--sun); stroke: #0B1513; }
 }
+
+/* Avalanche danger: the standard scale colors. The number and name are always written too. */
+.av-zone { display: grid; gap: 6px; justify-items: start; }
+.av-zone + .av-zone { border-top: 1px solid var(--line); padding-top: 12px; }
+.av-lv { padding: 4px 12px; border-radius: 8px; font-weight: 800; border: 2px solid transparent; }
+.av-1 { background: #50B848; color: #10240E; }
+.av-2 { background: #FFF200; color: #2A2600; border-color: #B8A800; }
+.av-3 { background: #F7941E; color: #2B1600; }
+.av-4 { background: #C8141C; color: #fff; }
+.av-5 { background: #1A1718; color: #fff; border-color: #ED1C24; }
