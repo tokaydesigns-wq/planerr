@@ -24,6 +24,7 @@ Tags: `[bug]` something broken · `[feature]` new section or ability · `[polish
 - [ ] Golden hour times in the weather card, and a nudge to reach viewpoints in golden light
 - [ ] Wildlife you might see at outdoor stops, with a kids' scavenger hunt in family mode
 - [ ] Year in review on the You screen, with a message to share
+- [ ] A better day? Suggest moving a plan when another day's forecast is clearly better
 
 ## Needs the owner
 

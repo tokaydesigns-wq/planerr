@@ -41,6 +41,7 @@ that runs at load time:
 | `js/stars.js` | "Stargazing tonight" on evening and weekend-night plans: moon phase and rise/set, darkness, clouds (`skyReport`, `starsCard`). No network calls of its own |
 | `js/golden.js` | Golden and blue hour times (`goldenTimes`, `goldenLine` in the weather card) and the viewpoint arrival tip (`goldenAlerts`). Uses the sun math in stars.js |
 | `js/wildlife.js` | "Wildlife you might see" near outdoor stops in the trip's month, and the family scavenger hunt (`wildCard`, `adv.research.wildlife`, ticks in `adv.hunt`) |
+| `js/bestday.js` | "A better day?" on plans in the next two weeks: scores every forecast day for the trip type and offers a one-tap move (`bestCard`, `adv.research.best`, refreshed after 6 hours). Off for weekend trips |
 | `js/photos.js` | Trip photo albums per stop, stored in IndexedDB, plus the full-screen viewer |
 | `styles.css` | Everything visual. Colors are tokens on `:root` with dark-mode overrides |
 | `sw.js` | Offline cache |
