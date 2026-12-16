@@ -36,6 +36,7 @@ that runs at load time:
 | `js/gas.js` | Last gas and restroom stops on long drives (`gasCard`, `adv.research.gas`) |
 | `js/tides.js` | Tide times at coastal stops and the low-tide nudge (`tideCard`, `tideAlerts`, `adv.research.tides`) |
 | `js/fires.js` | Active wildfires near a plan's stops or drive, for trips in the next 10 days (`firesCard`, `fireAlerts`, `adv.research.fires`, refreshed after 6 hours) |
+| `js/avalanche.js` | Avalanche danger at mountain stops, for winter trips in the next 10 days (`avalancheCard`, `avAlerts`, `adv.research.avalanche`, refreshed after 2 hours). Feed times are UTC. Missing data must never read as safe |
 | `js/badges.js` | Badges on You, worked out from finished trips (`BADGE_DEFS`, `badgesCard`). Nothing stored |
 | `js/stars.js` | "Stargazing tonight" on evening and weekend-night plans: moon phase and rise/set, darkness, clouds (`skyReport`, `starsCard`). No network calls of its own |
 | `js/golden.js` | Golden and blue hour times (`goldenTimes`, `goldenLine` in the weather card) and the viewpoint arrival tip (`goldenAlerts`). Uses the sun math in stars.js |
@@ -61,6 +62,7 @@ that runs at load time:
 - Open-Meteo: weather, snow depth, elevation, and the marine API (sea level, used to tell if a stop is on the ocean)
 - NOAA CO-OPS (api.tidesandcurrents.noaa.gov): tide predictions from the nearest US station
 - NIFC WFIGS on ArcGIS (services3.arcgis.com, `WFIGS_Incident_Locations_Current`): active US wildfires, one box query per plan
+- avalanche.org (api.avalanche.org, `map-layer`): US avalanche forecast zones and danger ratings, Colorado included. Always name and link the avalanche center, and don't show a rating past its end time
 - iNaturalist (api.inaturalist.org): species spotted near outdoor stops. Show only Creative Commons photos, with credits
 - Wikipedia and Wikidata: photos, descriptions, trip-idea candidates
 - Overpass: often overloaded, so it's only a backup (and for family spots)
