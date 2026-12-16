@@ -34,6 +34,7 @@ that runs at load time:
 | `js/chat.js` | "Plan with Pip" chat: keyword parser `parseTrip()` that fills the trip-idea settings |
 | `js/trails.js` | Recommended trails for hikes (`API.trails`, `trailsCard`) |
 | `js/gas.js` | Last gas and restroom stops on long drives (`gasCard`, `adv.research.gas`) |
+| `js/charge.js` | Electric car mode, the "I drive an electric car" setting on You (`electric()`, `state.profile.electric`, `evCost`): chargers along long drives (`chargeCard`, `adv.research.charge`) and charging costs. gas.js hands over to it when the setting is on |
 | `js/tides.js` | Tide times at coastal stops and the low-tide nudge (`tideCard`, `tideAlerts`, `adv.research.tides`) |
 | `js/fires.js` | Active wildfires near a plan's stops or drive, for trips in the next 10 days (`firesCard`, `fireAlerts`, `adv.research.fires`, refreshed after 6 hours) |
 | `js/badges.js` | Badges on You, worked out from finished trips (`BADGE_DEFS`, `badgesCard`). Nothing stored |

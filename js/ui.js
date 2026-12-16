@@ -86,7 +86,7 @@ function afterRender(view, id) {
 }
 
 async function runResearch(adv) {
-  ui.busy[adv.id] = true; ui.steps[adv.id] = {}; delete ui.rainFailed[adv.id]; delete wildFailed[adv.id];
+  ui.busy[adv.id] = true; ui.steps[adv.id] = {}; delete ui.rainFailed[adv.id]; delete wildFailed[adv.id]; delete chargeFailed[adv.id];
   // Home shows tomorrow's forecast on the evening-before card, so it refreshes too.
   const rerender = () => { const r = parseRoute(); if (r.id === adv.id || (r.view === 'home' && eveningTrip() === adv)) render(); };
   rerender();
@@ -544,7 +544,7 @@ function detail(id) {
       <div class="stat"><span class="k">Est. spend</span><span class="v">${money(b.total)}</span></div>
       <div class="stat"><span class="k">${b.left >= 0 ? 'Left over' : 'Over by'}</span><span class="v" style="color:${b.left >= 0 ? 'var(--good)' : 'var(--bad)'}">${money(Math.abs(b.left))}</span></div>
     </div>
-    <p class="note" style="margin-top:-10px">Spend estimate: stops ${money(b.stopsCost)}${b.fuel ? ` + fuel ${money(b.fuel)}` : ''}${b.food ? ` + ${b.meals.join(' & ')} for ${b.people} (${money(b.food)})` : ''}.</p>
+    <p class="note" style="margin-top:-10px">Spend estimate: stops ${money(b.stopsCost)}${b.fuel ? ` + ${electric() ? 'charging' : 'fuel'} ${money(b.fuel)}` : ''}${b.food ? ` + ${b.meals.join(' & ')} for ${b.people} (${money(b.food)})` : ''}.</p>
     ${adv.status === 'planned' ? `<div class="row wrap cal-row"><button class="btn sm" data-act="cal-add">📅 Add to calendar</button><button class="btn sm" data-act="share-send">📨 Send to family</button><a class="btn sm" href="${esc(googleCalUrl(adv))}" target="_blank" rel="noopener">Google Calendar</a></div>` : ''}
 
     ${adv.status === 'done' ? `<section class="card"><h2>How it went</h2>${adv.rating ? stars(adv.rating) : ''}${adv.review ? `<p>${esc(adv.review)}</p>` : ''}${adv.tips ? `<p class="small muted">Tip: ${esc(adv.tips)}</p>` : ''}${!adv.rating ? `<a class="btn primary" href="#/rate/${adv.id}">Rate this adventure</a>` : `<a class="btn" href="#/recap/${adv.id}">See the trip recap</a>`}</section>` : ''}
@@ -552,7 +552,7 @@ function detail(id) {
     ${alerts.length ? `<div class="alerts">${alerts.map(a => `<div class="alert ${a.lv}"><span class="ic">${a.ic}</span><span>${a.t}</span></div>`).join('')}</div>` : (ui.busy[adv.id] ? '' : adv.research?.at ? `<div class="alert good"><span class="ic">✓</span><span>No problems found with this plan.</span></div>` : '')}
 
     <nav class="jump scroll-x" aria-label="Sections">
-      ${[['plan', 'Plan'], isHikeAdv(adv) && ['trails', 'Trails'], (adv.status !== 'planned' || adv.photoCount) && ['photos', 'Photos'], ['weather', 'Weather'], fireData(adv)?.list.length && ['fires', 'Fires'], skyWanted(adv) && ['stars', 'Stars'], hasTides(adv) && ['tides', 'Tides'], needsWild(adv) && ['wildlife', 'Wildlife'], adv.status === 'planned' && rainWet(adv) && rainStops(adv).length && ['rain', 'Rain plan'], needsGas(adv) && ['gas', 'Gas'], ['food', 'Food'], adv.stops.some(s => ticketInfo(adv, s)) && ['tickets', 'Tickets'], (adv.research?.nearby || []).length && ['explore', 'Nearby'], adv.familyMode && state.family.kids.length && ['family', 'Family'], ['gear', 'Gear']].filter(Boolean).map(([k, l]) => `<a class="chip" href="#${k}" data-act="jump" data-to="${k}">${l}</a>`).join('')}
+      ${[['plan', 'Plan'], isHikeAdv(adv) && ['trails', 'Trails'], (adv.status !== 'planned' || adv.photoCount) && ['photos', 'Photos'], ['weather', 'Weather'], fireData(adv)?.list.length && ['fires', 'Fires'], skyWanted(adv) && ['stars', 'Stars'], hasTides(adv) && ['tides', 'Tides'], needsWild(adv) && ['wildlife', 'Wildlife'], adv.status === 'planned' && rainWet(adv) && rainStops(adv).length && ['rain', 'Rain plan'], needsGas(adv) && (electric() ? ['charge', 'Charging'] : ['gas', 'Gas']), ['food', 'Food'], adv.stops.some(s => ticketInfo(adv, s)) && ['tickets', 'Tickets'], (adv.research?.nearby || []).length && ['explore', 'Nearby'], adv.familyMode && state.family.kids.length && ['family', 'Family'], ['gear', 'Gear']].filter(Boolean).map(([k, l]) => `<a class="chip" href="#${k}" data-act="jump" data-to="${k}">${l}</a>`).join('')}
     </nav>
     ${timelineCard(adv)}
     ${trailsCard(adv)}
@@ -638,7 +638,7 @@ function briefing(id) {
   const kids = adv.familyMode ? state.family.kids : [];
   // The fill-up reminder goes first, with directions to the station.
   const gas = gasNudge(adv);
-  if (gas) alerts.unshift({ lv: 'warn', ic: '⛽', t: gas.t + (gas.p ? ` <a href="${mapsDir(gas.p)}" target="_blank" rel="noopener">Directions ↗</a>` : '') });
+  if (gas) alerts.unshift({ lv: 'warn', ic: gas.ic || '⛽', t: gas.t + (gas.p ? ` <a href="${mapsDir(gas.p)}" target="_blank" rel="noopener">Directions ↗</a>` : '') });
   const dayNote = daysUntil(adv.date) === 0 ? '' : `<div class="alert info"><span class="ic">📅</span><span>This briefing is for ${fmtDate(adv.date, { weekday: 'long', month: 'long', day: 'numeric' })}. You can still start now.</span></div>`;
   return `<div class="brief">
     <div class="row"><a class="icon-btn" href="#/a/${adv.id}" aria-label="Back" style="background:rgba(255,255,255,.6)">${I.back}</a></div>
@@ -839,6 +839,7 @@ function you() {
       <label class="field"><span>Your name</span><input type="text" id="p-name" data-pf="name" value="${esc(p.name)}" placeholder="Used in your briefing"></label>
       <div class="field"><span>Units</span><div class="chips"><button class="chip ${p.units === 'imperial' ? 'on' : ''}" data-act="units" data-u="imperial">°F · miles</button><button class="chip ${p.units === 'metric' ? 'on' : ''}" data-act="units" data-u="metric">°C · km</button></div></div>
     </section>
+    ${carCard()}
     <section class="card">
       <h2>Always bring</h2>
       <p class="small muted">Added to the packing list of every new plan.</p>

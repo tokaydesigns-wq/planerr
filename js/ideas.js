@@ -43,8 +43,8 @@ const IDEA_TITLE = {
 };
 const OUTDOOR_TYPES = new Set(['hike', 'beach', 'lake', 'park', 'roadtrip']);
 const LIKE_CUISINES = ['pizza', 'mexican', 'italian', 'burger', 'japanese', 'thai', 'chinese', 'indian', 'korean', 'vietnamese', 'seafood', 'bbq', 'mediterranean', 'american', 'vegetarian', 'bakery', 'coffee_shop', 'ice_cream'];
-// Fuel for a distance, estimated at 27 mpg and $3.60 a gallon.
-const fuelCost = km => km * 0.621 / 27 * 3.6;
+// Fuel for a distance, estimated at 27 mpg and $3.60 a gallon, or charging in electric car mode.
+const fuelCost = km => electric() ? chargeCost(km) : km * 0.621 / 27 * 3.6;
 const DRIVE_STEPS = [15, 30, 45, 60, 75, 90, 120, 150, 180, 240];
 
 function ideaPrefs() {
@@ -578,7 +578,7 @@ function stopsCard(p, title) {
   const a = p.adv, backMin = p.backMin ?? p.drive, backKm = p.backKm ?? p.km;
   return `<section class="card">
       <div class="card-head"><h2>${esc(title)}</h2><span class="muted small">${fmtTime(toMin(a.start))} – ${fmtTime(p.home)}</span></div>
-      <div class="stop-detail"><div class="sd-head"><span class="sd-time">${fmtTime(toMin(a.start))}</span><div class="sd-name"><b>🚗 Leave ${esc(a.origin.label)}</b><span class="small muted">${fmtDur(p.drive)} drive · ${dist(p.km)}</span></div><span class="sd-price">${money(fuelCost(p.km))}</span></div><p class="small muted">💵 Fuel estimated at 27 mpg and $3.60 a gallon</p></div>
+      <div class="stop-detail"><div class="sd-head"><span class="sd-time">${fmtTime(toMin(a.start))}</span><div class="sd-name"><b>🚗 Leave ${esc(a.origin.label)}</b><span class="small muted">${fmtDur(p.drive)} drive · ${dist(p.km)}</span></div><span class="sd-price">${money(fuelCost(p.km))}</span></div><p class="small muted">💵 ${electric() ? `Charging estimated at ${evCostText()}. Change it on You` : 'Fuel estimated at 27 mpg and $3.60 a gallon'}</p></div>
       ${a.stops.map((s, j) => stopDetail(p, s, j)).join('')}
       <div class="stop-detail"><div class="sd-head"><span class="sd-time">${fmtTime(p.home)}</span><div class="sd-name"><b>${a.finish ? '🛏️ ' + esc(a.finish.label) : '🏠 Back home'}</b><span class="small muted">${fmtDur(backMin)} drive</span></div><span class="sd-price">${money(fuelCost(backKm))}</span></div></div>
     </section>`;
@@ -655,7 +655,7 @@ function ideaDetail(i) {
       <div class="costs">
         ${[...a.stops, ...(p.weekend?.day2.adv.stops || [])].map(s => `<div><span>${esc(s.name)}</span><b>${s.cost ? money(s.cost) : 'Free'}</b></div>`).join('')}
         ${p.weekend ? `<div><span>Night at ${esc(p.weekend.stay.name)}</span><b>${money(p.weekend.stay.cost)}</b></div>` : ''}
-        <div><span>Fuel, round trip (${dist(p.km + (p.backKm ?? p.km) + (p.weekend ? p.weekend.day2.km + p.weekend.day2.backKm : 0))})</span><b>${money(fuel + (p.weekend?.day2.fuel || 0))}</b></div>
+        <div><span>${electric() ? 'Charging' : 'Fuel'}, round trip (${dist(p.km + (p.backKm ?? p.km) + (p.weekend ? p.weekend.day2.km + p.weekend.day2.backKm : 0))})</span><b>${money(fuel + (p.weekend?.day2.fuel || 0))}</b></div>
         <div class="total"><span>Estimated total</span><b>${money(p.cost)}</b></div>
         ${bud ? `<div class="${p.overBudget ? 'over' : 'under'}"><span>Your budget</span><b>${money(bud)} · ${p.overBudget ? money(p.cost - bud) + ' over' : money(bud - p.cost) + ' left'}</b></div>` : ''}
       </div>

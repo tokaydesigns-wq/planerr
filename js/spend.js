@@ -2,7 +2,8 @@
 // What you really spent: entries on adv.spent = [{ id, amt, cat, note, stopId, at, paidBy }],
 // compared with the estimate from budget(). Used on the live screen, the plan page, the recap and the share text.
 
-const SPEND_CATS = { food: ['🍽️', 'Food'], tickets: ['🎟️', 'Tickets'], fuel: ['⛽', 'Fuel'], parking: ['🅿️', 'Parking'], shopping: ['🛍️', 'Shopping'], other: ['✨', 'Other'] };
+// `fuel` reads as Charging in electric car mode; entries keep the same saved category either way.
+const SPEND_CATS = { food: ['🍽️', 'Food'], tickets: ['🎟️', 'Tickets'], get fuel() { return electric() ? ['⚡', 'Charging'] : ['⛽', 'Fuel']; }, parking: ['🅿️', 'Parking'], shopping: ['🛍️', 'Shopping'], other: ['✨', 'Other'] };
 
 const spentList = adv => Array.isArray(adv.spent) ? adv.spent : [];
 const spentTotal = adv => spentList(adv).reduce((a, e) => a + num(e.amt), 0);
